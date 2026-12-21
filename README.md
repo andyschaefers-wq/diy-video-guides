@@ -1,0 +1,129 @@
+# DIY video guides
+
+A Claude Code plugin that turns a YouTube DIY or repair video into a written,
+step-by-step guide you can work from. Your own Claude does the work, on your
+own plan.
+
+What you get is one HTML page with:
+
+- **Steps that follow the video**, each with a ▶ button that jumps to that
+  moment in the video.
+- **Notes that fill the gaps**: missing specs, checks, safety warnings and
+  corrections. Each note says what triggered it (comments, a missing spec, a
+  known gotcha) and where it came from, graded by source tier. Research is
+  capped per video so it stays focused.
+- **"Check before you start"**: the details that often differ from the video
+  and that most people don't think to check (like the flapper size), with how
+  to check each one and what goes wrong if you don't.
+- **An optional fit check** against your own setup. It says go, warn, "need
+  more info", or "this is the wrong video", and in that last case suggests up
+  to two videos that fit better.
+
+## Install
+
+You need [Claude Code](https://claude.com/claude-code) and Python 3.
+
+In Claude Code, run:
+
+```
+/plugin marketplace add andyschaefers-wq/diy-video-guides
+/plugin install diy-video-guide@diy-video-guides
+```
+
+Or from your terminal:
+
+```bash
+claude plugin marketplace add andyschaefers-wq/diy-video-guides
+claude plugin install diy-video-guide@diy-video-guides
+```
+
+To get updates later: `/plugin marketplace update diy-video-guides`.
+
+**Optional but recommended:** install [yt-dlp](https://github.com/yt-dlp/yt-dlp)
+(`pip install yt-dlp`, `brew install yt-dlp` or `winget install yt-dlp`).
+With it, Claude pulls the transcript, chapters and top comments by itself.
+Without it, Claude uses browser tools if you have them, or asks you to paste
+the transcript from YouTube's "Show transcript" panel.
+
+## Use
+
+Ask in plain words, or call the skill directly:
+
+```
+/diy-video-guide:make-guide https://www.youtube.com/watch?v=SGdDLHbP-l0
+```
+
+```
+Make me a guide from https://youtu.be/SGdDLHbP-l0. My toilet is a Kohler Wellworth, about 10 years old.
+```
+
+If you describe your setup, Claude asks a few intake questions (your whole
+setup, not just what differs from the video, plus the "Check before you
+start" items) and adds the fit check.
+
+Files land in `./diy-guides/<video id>/`: `guide.json`, `guide.html`, and for
+a fit check `overlay-<label>.json` and `guide-<label>.html`.
+
+The embedded video player needs the page served over http. Opened straight
+from disk, the ▶ buttons open YouTube at the right time instead. To get the
+player:
+
+```bash
+cd diy-guides/<video id>
+python3 -m http.server
+# then open http://localhost:8000/guide.html
+```
+
+## Example
+
+[`examples/toilet-flapper/`](plugins/diy-video-guide/skills/make-guide/examples/toilet-flapper/)
+is a full guide for a toilet flapper video, with four reader setups, one for
+each fit-check outcome. Download any `.html` file there and open it in a
+browser.
+
+## Feedback
+
+This is a project for fellow tinkerers, and it gets better with your
+corrections.
+
+- Every page has a **"Tell us which step"** link that opens a GitHub issue
+  with the video and page filled in.
+- Or [open an issue](https://github.com/andyschaefers-wq/diy-video-guides/issues/new/choose)
+  to report a wrong step or suggest a change to the method.
+- Pull requests to the skill are welcome. The method lives in plain Markdown,
+  so you don't need to code to suggest a change.
+
+## How it's built
+
+```
+.claude-plugin/marketplace.json     makes this repo installable as a marketplace
+plugins/diy-video-guide/
+  .claude-plugin/plugin.json
+  skills/make-guide/
+    SKILL.md                        the workflow Claude follows
+    references/fetching.md          getting transcript, chapters, comments (with fallbacks)
+    references/method.md            steps, research caps, source tiers, notes, hidden parameters
+    references/fit-gate.md          intake, fit score, go/warn/redirect/need_info, candidates
+    schemas/schema.json             base guide format (v0.4)
+    schemas/overlay.schema.json     one reader's setup and fit check (v0.4)
+    scripts/render.py               JSON to HTML, standard library only
+    scripts/fetch.py                yt-dlp or pasted transcript to a common format
+    examples/toilet-flapper/        sample guide, overlays and rendered pages
+```
+
+Claude writes the JSON; `render.py` turns it into the page and enforces the
+rules itself (at most 3 notes and 1 pro tip per step, an override of the video
+needs one manufacturer-grade or two trade-grade sources, comment-only notes
+are labeled "Commenters suggest", and the fit score is recomputed from the
+data). So the page can't claim more than its sources support, whichever model
+wrote the JSON.
+
+You can run the renderer on its own:
+
+```bash
+python3 plugins/diy-video-guide/skills/make-guide/scripts/render.py guide.json out.html [overlay.json]
+```
+
+## License
+
+MIT

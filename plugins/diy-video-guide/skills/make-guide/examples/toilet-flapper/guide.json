@@ -1,0 +1,492 @@
+{
+  "schema_version": "0.4",
+  "video": {
+    "youtube_id": "SGdDLHbP-l0",
+    "title": "How to Replace a Toilet Flapper - Plumbing Tips - Korky Universal Ultra",
+    "channel": "Weekend Home Projects",
+    "duration_s": 230,
+    "views_at_capture": 493970,
+    "captured_at": "2026-12-20",
+    "transcript_source": "youtube_auto",
+    "creator_chapters": true
+  },
+  "subject": {
+    "kind": "toilet",
+    "params": {
+      "toilet.brand": {
+        "value": "not stated",
+        "label": "Toilet brand",
+        "from": "inferred"
+      },
+      "toilet.model": {
+        "value": "not stated",
+        "label": "Model",
+        "from": "inferred"
+      },
+      "toilet.flush_valve_type": {
+        "value": "rubber flapper",
+        "label": "Flush valve type",
+        "from": "video_shown"
+      },
+      "toilet.flush_valve_size": {
+        "value": "2 in",
+        "label": "Flush valve opening",
+        "from": "video_said"
+      },
+      "problem.symptom": {
+        "value": "runs every few hours",
+        "label": "Symptom",
+        "from": "video_said"
+      },
+      "flapper.model": {
+        "value": "Korky Ultra (part 100)",
+        "label": "Replacement flapper",
+        "from": "description"
+      }
+    }
+  },
+  "hidden_params": [
+    {
+      "param": "toilet.flush_valve_type",
+      "label": "Flapper or canister?",
+      "question": "What opens when you flush: a rubber flap hinged at the bottom of the tank, or a plastic cylinder that slides up a center tube?",
+      "options": [
+        "rubber flapper",
+        "tall canister or tower"
+      ],
+      "video_value": "rubber flapper",
+      "how_to_check": "Lift the tank lid and press the handle. A rubber disc that swings up off the drain is a flapper. A plastic cylinder that lifts straight up around a center tube is a tower or canister valve (common on Kohler).",
+      "if_wrong": "Canister and tower valves have no flapper, so this whole guide doesn't apply and the part won't fit.",
+      "cost_of_mistake": 3,
+      "how_common": 2,
+      "blocking": true,
+      "ties_to": {
+        "steps": [
+          "s1",
+          "s4",
+          "s6"
+        ],
+        "parts": [
+          "Toilet flapper"
+        ]
+      },
+      "found_by": [
+        "part_variants",
+        "manufacturer_variants"
+      ],
+      "sources": [
+        {
+          "tier": 2,
+          "label": "Family Handyman, 7 Toilet Flush Valve Types To Know",
+          "url": "https://www.familyhandyman.com/list/toilet-flush-valve-types/",
+          "quote": "a hollow plastic cylinder instead of a flapper"
+        }
+      ]
+    },
+    {
+      "param": "toilet.flush_valve_size",
+      "label": "2-inch or 3-inch flapper?",
+      "question": "How wide is the drain opening the flapper covers: about 2 inches or about 3 inches?",
+      "options": [
+        "2 in",
+        "3 in"
+      ],
+      "video_value": "2 in",
+      "how_to_check": "Shut off the water and flush to empty the tank, then lift the flapper and measure across the drain opening. Or search your toilet's model number (stamped inside the tank) with the word \"flapper\".",
+      "if_wrong": "A flapper for the wrong size won't seal, so the toilet keeps running and you make a second trip to the store.",
+      "cost_of_mistake": 2,
+      "how_common": 3,
+      "blocking": true,
+      "ties_to": {
+        "steps": [
+          "s1"
+        ],
+        "parts": [
+          "Toilet flapper",
+          "Korky Ultra flapper (used in video)"
+        ]
+      },
+      "found_by": [
+        "video_mentions",
+        "manufacturer_variants"
+      ],
+      "sources": [
+        {
+          "tier": 1,
+          "label": "Korky Ultra flapper product page",
+          "url": "https://www.korky.com/parts/flapper-seal-replacements/ultra-high-performance-flapper"
+        },
+        {
+          "tier": 1,
+          "label": "Korky 3-inch Premium flapper product page",
+          "url": "https://www.korky.com/parts/flapper-seal-replacements/3-premium-universal-flapper"
+        }
+      ]
+    },
+    {
+      "param": "toilet.gallons_per_flush",
+      "label": "Gallons per flush",
+      "question": "How many gallons does your toilet use per flush (for example 1.28 or 1.6)?",
+      "options": [
+        "1.28",
+        "1.6",
+        "3.5",
+        "5",
+        "not marked"
+      ],
+      "how_to_check": "Look for a number followed by GPF or LPF stamped on the bowl behind the seat or inside the tank.",
+      "if_wrong": "An adjustable flapper set for the wrong tank gives a weak flush, a double flush, or wastes water.",
+      "cost_of_mistake": 1,
+      "how_common": 3,
+      "blocking": false,
+      "ties_to": {
+        "steps": [
+          "s5"
+        ]
+      },
+      "found_by": [
+        "manufacturer_variants"
+      ],
+      "sources": [
+        {
+          "tier": 1,
+          "label": "Korky Ultra flapper product page",
+          "url": "https://www.korky.com/parts/flapper-seal-replacements/ultra-high-performance-flapper"
+        }
+      ]
+    },
+    {
+      "param": "flapper.mounting",
+      "label": "How the flapper attaches",
+      "question": "Does your old flapper hook onto two side pegs on the overflow tube?",
+      "options": [
+        "side pegs",
+        "something else"
+      ],
+      "video_value": "side pegs",
+      "how_to_check": "Look where the old flapper's arms meet the tall overflow tube. Some Kohler and Mansfield toilets use different pegs that need the new flapper's arms adjusted.",
+      "if_wrong": "The new flapper sits crooked and leaks.",
+      "cost_of_mistake": 1,
+      "how_common": 1,
+      "blocking": false,
+      "ties_to": {
+        "steps": [
+          "s6"
+        ]
+      },
+      "found_by": [
+        "manufacturer_variants"
+      ],
+      "sources": [
+        {
+          "tier": 1,
+          "label": "Korky 3060BP instructions (PDF)",
+          "url": "https://www.korky.com/sites/default/files/2026-04/3060bp-instructions.pdf",
+          "quote": "Pull & Twist Mounting Arms"
+        }
+      ]
+    }
+  ],
+  "project": {
+    "title": "Replace a toilet flapper to stop a running toilet",
+    "summary": "A worn rubber flapper lets water seep from the tank into the bowl, so the tank keeps refilling. Swapping it is a no-tool job that takes about 15 minutes.",
+    "difficulty": "easy",
+    "time_estimate_min": 15,
+    "tools": [
+      {
+        "name": "No tools needed",
+        "from": "video"
+      },
+      {
+        "name": "Scrub pad or old toothbrush",
+        "spec": "for the flush valve seat",
+        "from": "a3"
+      },
+      {
+        "name": "Food coloring or dye tablet",
+        "spec": "for the leak test",
+        "from": "a8"
+      }
+    ],
+    "parts": [
+      {
+        "name": "Toilet flapper",
+        "spec": "2\" standard or 3\" jumbo, match your flush valve opening",
+        "from": "video"
+      },
+      {
+        "name": "Korky Ultra flapper (used in video)",
+        "spec": "Korky part 100 / 100BP, fits 2\" valves",
+        "from": "a5"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "s1",
+      "title": "Buy the right size flapper",
+      "start_s": 5,
+      "end_s": 24,
+      "text": "Flappers come in two sizes: 2-inch (standard) and 3-inch (jumbo). Measure the opening in the bottom of your tank before you go to the store so you buy the right one.",
+      "transcript_quote": "go ahead and measure your opening before you go save you a little bit of time",
+      "annotations": [],
+      "importance": "critical"
+    },
+    {
+      "id": "s2",
+      "title": "Turn off the water",
+      "start_s": 25,
+      "end_s": 33,
+      "text": "Turn off the water supply to the toilet at the shutoff valve.",
+      "transcript_quote": "the first step we're going to take here is turn off the water",
+      "annotations": [],
+      "importance": "normal"
+    },
+    {
+      "id": "s3",
+      "title": "Drain the tank",
+      "start_s": 34,
+      "end_s": 51,
+      "text": "Hold the flush lever down until the tank empties. A running toilet isn't always the flapper: the float may be set too high, or the refill tube may need shortening.",
+      "transcript_quote": "the float height may need adjusted or the refill tube may need to be shortened or in my case the flapper replaced",
+      "annotations": [
+        {
+          "id": "a1",
+          "type": "check",
+          "claim": "Confirm it's the flapper before buying parts: put a few drops of food coloring in the tank, wait 10 minutes without flushing, and look for color in the bowl.",
+          "why_it_matters": "The video names three possible causes but doesn't show how to tell them apart.",
+          "confidence": "high",
+          "trigger": {
+            "kind": "missing_spec",
+            "note": "Video lists alternative causes without a test."
+          },
+          "sources": [
+            {
+              "tier": 2,
+              "label": "City of Hendersonville water dept., \"Read this before you flip your flapper\"",
+              "url": "https://www.hendersonvillenc.gov/sites/default/files/uploads/departments/water/Educational-Campaigns/read-this-before-you-flip-your-flapper.pdf"
+            }
+          ]
+        }
+      ],
+      "importance": "normal"
+    },
+    {
+      "id": "s4",
+      "title": "Remove the old flapper",
+      "start_s": 52,
+      "end_s": 97,
+      "text": "Unhook the chain from the flush lever. Slide the flapper's side ears off the pegs on the overflow tube. Old flappers stop sealing because they sit in water all day and the rubber wears out.",
+      "transcript_quote": "they have just a little slot in the side that holds onto the fill tube",
+      "annotations": [
+        {
+          "id": "a2",
+          "type": "pro_tip",
+          "claim": "Work the old ears off gently. Old rubber gets stiff, and if you snap the plastic pegs on the overflow tube, you're replacing the whole flush valve instead of a flapper.",
+          "why_it_matters": "Turns a $8 fix into a tank-off repair.",
+          "confidence": "medium",
+          "trigger": {
+            "kind": "comments",
+            "comment_threads": 1,
+            "comment_likes": 23,
+            "note": "Single commenter, but a plausible failure with high cost. Shown as community advice."
+          },
+          "sources": [
+            {
+              "tier": 3,
+              "label": "YouTube comment on this video (23 likes)"
+            }
+          ]
+        },
+        {
+          "id": "a3",
+          "type": "spec",
+          "claim": "Before fitting the new flapper, wipe the flush valve seat (the rim the flapper rests on) clean of sediment and hard-water scale.",
+          "why_it_matters": "A new flapper on a crusty seat will still leak. One commenter found cleaning alone fixed their toilet.",
+          "confidence": "high",
+          "trigger": {
+            "kind": "comments",
+            "comment_threads": 2,
+            "comment_likes": 13
+          },
+          "sources": [
+            {
+              "tier": 1,
+              "label": "Korky, How to Replace a Toilet Flapper",
+              "url": "https://www.korky.com/toilet-repair-help/how-to-replace-toilet-flapper",
+              "quote": "Start by cleaning the flush valve and ensuring there is no sediment or debris."
+            },
+            {
+              "tier": 3,
+              "label": "YouTube comments on this video (2 threads)"
+            }
+          ]
+        }
+      ],
+      "importance": "normal"
+    },
+    {
+      "id": "s5",
+      "title": "Set the chain length on the new flapper",
+      "start_s": 98,
+      "end_s": 150,
+      "text": "Adjust the new flapper's chain to match the old one. The creator shortened his a little because the old one had slack, and noticed a stronger flush afterward.",
+      "transcript_quote": "i noticed a little bit of slack in it so i'm going to make it a little bit shorter",
+      "annotations": [
+        {
+          "id": "a4",
+          "type": "clarification",
+          "claim": "Leave only 1 to 2 links of slack (about 1/2 inch). The video's stronger flush is real: too much slack gives a weak flush. But a chain pulled tight can hold the flapper off the seat and cause the same leak you're fixing.",
+          "why_it_matters": "The video's \"shorter is stronger\" observation is right, but without a limit people over-tighten.",
+          "confidence": "high",
+          "overrides_video": false,
+          "trigger": {
+            "kind": "known_gotcha",
+            "note": "Video says 'I don't know if that's how you get a more powerful flush.'"
+          },
+          "sources": [
+            {
+              "tier": 1,
+              "label": "Korky, How to Replace a Toilet Flapper",
+              "url": "https://www.korky.com/toilet-repair-help/how-to-replace-toilet-flapper",
+              "quote": "Be sure only to leave one to two chain links in slack."
+            },
+            {
+              "tier": 1,
+              "label": "Korky Ultra flapper product page",
+              "url": "https://www.korky.com/parts/flapper-seal-replacements/ultra-high-performance-flapper"
+            }
+          ]
+        },
+        {
+          "id": "a5",
+          "type": "spec",
+          "claim": "The Korky Ultra has a numbered red dial on its underside that the video skips. Higher numbers make the flapper stay open longer (bigger flush). If you have to hold the handle down, turn it up. If the toilet double-flushes or wastes water, turn it down.",
+          "why_it_matters": "Two of the most-liked technical comments on the video are about this dial.",
+          "confidence": "high",
+          "trigger": {
+            "kind": "comments",
+            "comment_threads": 2,
+            "comment_likes": 76
+          },
+          "sources": [
+            {
+              "tier": 1,
+              "label": "Korky Ultra flapper product page",
+              "url": "https://www.korky.com/parts/flapper-seal-replacements/ultra-high-performance-flapper"
+            },
+            {
+              "tier": 3,
+              "label": "YouTube comments on this video (64 and 12 likes)"
+            }
+          ],
+          "applies_to": {
+            "toilet.flush_valve_size": "2 in"
+          }
+        }
+      ],
+      "importance": "normal"
+    },
+    {
+      "id": "s6",
+      "title": "Install the new flapper",
+      "start_s": 151,
+      "end_s": 191,
+      "text": "Hook the new flapper's rubber ears over the pegs on the overflow tube, the same way the old one came off. Then clip the chain back onto the flush lever.",
+      "transcript_quote": "putting the rubber arms around these uh brackets that are on the fill tube",
+      "annotations": [
+        {
+          "id": "a6",
+          "type": "pro_tip",
+          "claim": "Clip the chain to the lever hole that sits most directly above the flapper, so it lifts straight up and drops straight down.",
+          "why_it_matters": "An angled pull can drop the flapper off-center and cause a slow leak.",
+          "confidence": "high",
+          "trigger": {
+            "kind": "product_docs"
+          },
+          "sources": [
+            {
+              "tier": 1,
+              "label": "Korky Ultra flapper product page",
+              "url": "https://www.korky.com/parts/flapper-seal-replacements/ultra-high-performance-flapper"
+            }
+          ]
+        }
+      ],
+      "importance": "critical"
+    },
+    {
+      "id": "s7",
+      "title": "Refill and test",
+      "start_s": 192,
+      "end_s": 230,
+      "text": "Turn the water back on and let the tank fill. Watch for leaks, then flush to check it works. If you hear the toilet run again later, the problem isn't solved.",
+      "transcript_quote": "now we turn the water back on and watch the tank fill",
+      "annotations": [
+        {
+          "id": "a7",
+          "type": "check",
+          "claim": "Repeat the dye test from step 3. A clean bowl after 10 minutes confirms the seal; looking at the flapper won't tell you.",
+          "confidence": "high",
+          "trigger": {
+            "kind": "missing_spec",
+            "note": "Video says 'it's hard to tell from here if we get a perfect seal.'"
+          },
+          "sources": [
+            {
+              "tier": 2,
+              "label": "City of Hendersonville water dept.",
+              "url": "https://www.hendersonvillenc.gov/sites/default/files/uploads/departments/water/Educational-Campaigns/read-this-before-you-flip-your-flapper.pdf"
+            }
+          ]
+        },
+        {
+          "id": "a8",
+          "type": "pro_tip",
+          "claim": "Skip in-tank cleaning tablets. They break down flapper rubber and are a common reason flappers fail early.",
+          "confidence": "high",
+          "trigger": {
+            "kind": "product_docs"
+          },
+          "sources": [
+            {
+              "tier": 1,
+              "label": "Korky, How to Replace a Toilet Flapper",
+              "url": "https://www.korky.com/toilet-repair-help/how-to-replace-toilet-flapper",
+              "quote": "in-tank cleaning tablets can cause the rubber flapper to deteriorate"
+            }
+          ]
+        }
+      ],
+      "importance": "normal"
+    }
+  ],
+  "research": {
+    "search_budget": 6,
+    "searches_used": 3,
+    "comments_scanned": 40,
+    "queries": [
+      "Korky Ultra universal flapper installation instructions chain slack dial setting",
+      "toilet flapper chain slack how much manufacturer instructions",
+      "Korky Ultra flapper instructions adjustable dial (site:korky.com)"
+    ],
+    "dropped": [
+      {
+        "claim": "Replace flappers at least every five years.",
+        "reason": "low_impact"
+      },
+      {
+        "claim": "Fluidmaster's dial procedure (flush 3 squares of toilet paper, step the dial down until it fails, then up one).",
+        "reason": "off_topic"
+      },
+      {
+        "claim": "Plumber quotes of $150 to $250 for this job (several comments).",
+        "reason": "no_step"
+      }
+    ]
+  },
+  "review": {
+    "status": "draft",
+    "notes": "Sample built by Claude for schema review. Step text paraphrases the auto transcript. Not yet checked by Andy."
+  }
+}

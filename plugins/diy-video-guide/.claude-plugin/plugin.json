@@ -1,0 +1,11 @@
+{
+  "name": "diy-video-guide",
+  "version": "0.4.0",
+  "description": "Turn a YouTube DIY video into a step-by-step HTML guide with timestamp buttons, sourced notes, a 'Check before you start' box and a fit check for your setup",
+  "author": {
+    "name": "Andy (andyschaefers-wq)"
+  },
+  "homepage": "https://github.com/andyschaefers-wq/diy-video-guides",
+  "repository": "https://github.com/andyschaefers-wq/diy-video-guides",
+  "keywords": ["diy", "youtube", "repair", "how-to", "guide"]
+}

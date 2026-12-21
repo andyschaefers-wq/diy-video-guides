@@ -1,0 +1,177 @@
+{
+  "schema_version": "0.4",
+  "guide_video_id": "SGdDLHbP-l0",
+  "intake": {
+    "kind": "toilet",
+    "prompt_shown": "Describe your whole setup, not just the parts that differ from the video. We use every detail twice: to check whether this video fits your project, and, if it doesn't, to search for one that does. A detail that matches the video still matters, because it tells us what a better video must also match. Fill in every field you can. If you don't know a value, choose \"don't know\" rather than skipping it.",
+    "required_params": [
+      "toilet.brand",
+      "toilet.model",
+      "toilet.flush_valve_type",
+      "toilet.flush_valve_size",
+      "problem.symptom"
+    ],
+    "provided": [
+      "toilet.brand",
+      "toilet.model",
+      "toilet.flush_valve_type",
+      "toilet.flush_valve_size",
+      "problem.symptom"
+    ],
+    "missing": [],
+    "complete": true,
+    "reader_confirmed_full_setup": true,
+    "hidden_asked": [
+      "toilet.flush_valve_type",
+      "toilet.flush_valve_size",
+      "toilet.gallons_per_flush",
+      "flapper.mounting"
+    ],
+    "unresolved_hidden": []
+  },
+  "target": {
+    "label": "Example reader: Kohler Wellworth, 3-inch flapper",
+    "params": {
+      "toilet.brand": {
+        "value": "Kohler",
+        "label": "Toilet brand",
+        "from": "reader"
+      },
+      "toilet.model": {
+        "value": "Wellworth",
+        "label": "Model",
+        "from": "reader"
+      },
+      "toilet.flush_valve_type": {
+        "value": "rubber flapper",
+        "label": "Flush valve type",
+        "from": "reader"
+      },
+      "toilet.flush_valve_size": {
+        "value": "3 in",
+        "label": "Flush valve opening",
+        "from": "reader"
+      },
+      "toilet.gallons_per_flush": {
+        "value": "1.28",
+        "label": "Gallons per flush",
+        "from": "reader"
+      },
+      "problem.symptom": {
+        "value": "refills every few hours",
+        "label": "Symptom",
+        "from": "reader"
+      },
+      "flapper.mounting": {
+        "value": "don't know",
+        "label": "How the flapper attaches",
+        "from": "reader"
+      }
+    },
+    "differences": [
+      {
+        "param": "toilet.flush_valve_size",
+        "video_value": "2 in",
+        "target_value": "3 in",
+        "impact": "some_steps",
+        "summary": "Same job, different part. The Korky Ultra in the video only fits 2-inch valves; Korky's 3-inch flapper (part 3060) fits 3-inch valves on toilets made since about 2005.",
+        "sources": [
+          {
+            "tier": 1,
+            "label": "Korky Ultra flapper product page",
+            "url": "https://www.korky.com/parts/flapper-seal-replacements/ultra-high-performance-flapper"
+          },
+          {
+            "tier": 1,
+            "label": "Korky 3-inch Premium flapper product page",
+            "url": "https://www.korky.com/parts/flapper-seal-replacements/3-premium-universal-flapper"
+          }
+        ],
+        "hard_stop": false
+      },
+      {
+        "param": "toilet.brand",
+        "video_value": "not stated",
+        "target_value": "Kohler",
+        "impact": "some_steps",
+        "summary": "Korky's 3-inch flapper has adjustable mounting arms with separate instructions for Kohler and Mansfield toilets.",
+        "sources": [
+          {
+            "tier": 1,
+            "label": "Korky 3060BP instructions (PDF)",
+            "url": "https://www.korky.com/sites/default/files/2026-04/3060bp-instructions.pdf",
+            "quote": "Pull & Twist Mounting Arms"
+          }
+        ],
+        "hard_stop": false
+      }
+    ]
+  },
+  "gate": {
+    "outcome": "warn",
+    "score": 0.75,
+    "hard_stops": [],
+    "stage": "researched",
+    "message": "This video mostly fits, but your 3-inch valve needs a different flapper and 3 of 7 steps change. Look for the orange boxes."
+  },
+  "step_fit": {
+    "s1": {
+      "status": "modified",
+      "because": [
+        "toilet.flush_valve_size"
+      ],
+      "confidence": "high",
+      "changes": "Buy a 3-inch flapper, not the 2-inch Korky Ultra shown. Korky's equivalent is the 3-inch Premium Universal flapper (part 3060).",
+      "sources": [
+        {
+          "tier": 1,
+          "label": "Korky 3-inch Premium flapper product page",
+          "url": "https://www.korky.com/parts/flapper-seal-replacements/3-premium-universal-flapper"
+        }
+      ]
+    },
+    "s2": {
+      "status": "same"
+    },
+    "s3": {
+      "status": "same"
+    },
+    "s4": {
+      "status": "same"
+    },
+    "s5": {
+      "status": "modified",
+      "because": [
+        "toilet.flush_valve_size"
+      ],
+      "confidence": "high",
+      "changes": "Chain slack is the same (1 to 2 links). The dial is different: the 3-inch flapper has a white band with an arrow. Set it to your toilet's setting from the chart in the package instead of the red Ultra dial in the video.",
+      "sources": [
+        {
+          "tier": 1,
+          "label": "Korky 3060BP instructions (PDF)",
+          "url": "https://www.korky.com/sites/default/files/2026-04/3060bp-instructions.pdf",
+          "quote": "Adjust arrow to toilet setting on chart."
+        }
+      ]
+    },
+    "s6": {
+      "status": "modified",
+      "because": [
+        "toilet.brand"
+      ],
+      "confidence": "medium",
+      "changes": "On a Kohler, the mounting arms may need to be pulled and twisted to fit the small or large peg on your overflow tube. Check Korky's special instructions for Kohler before forcing the ears on.",
+      "sources": [
+        {
+          "tier": 1,
+          "label": "Korky 3060BP instructions (PDF)",
+          "url": "https://www.korky.com/sites/default/files/2026-04/3060bp-instructions.pdf"
+        }
+      ]
+    },
+    "s7": {
+      "status": "same"
+    }
+  }
+}
