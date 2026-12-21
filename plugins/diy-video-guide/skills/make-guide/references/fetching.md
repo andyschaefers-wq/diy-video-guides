@@ -50,6 +50,23 @@ built-in browser), open `https://www.youtube.com/watch?v=<id>`:
 Save what you collect as `transcript.txt` in the `[m:ss] text` form so later
 steps look the same whatever the route.
 
+## When the video has no captions
+
+Some videos have no caption track at all (`captions` is missing from
+`ytInitialPlayerResponse`, there is no "Show transcript" button, and yt-dlp
+finds no subtitles). Pasting won't help either. Before giving up:
+
+- Check the creator's own site. Big repair channels often publish the
+  transcript and timestamped steps for each video (1A Auto does, on its video
+  library pages). Use the creator's step times as chapters
+  (`creator_chapters: true`) and the transcript for quotes, and set
+  `transcript_source: "other"`.
+- Check the description and the pinned or top comments for a timestamp list.
+- Otherwise tell the user there is no transcript and ask whether to continue
+  from the chapters and description alone.
+
+Say in `review.notes` exactly where the transcript and times came from.
+
 ## Route 3: the user pastes it
 
 Ask the user, in one short message:

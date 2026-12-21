@@ -161,7 +161,8 @@ def render_annotation(a):
                 "safety_check": "Safety check", "known_gotcha": "Known gotcha",
                 "product_docs": "From product docs"}[trig["kind"]]
     if trig.get("comment_threads"):
-        trig_txt += f' ({trig["comment_threads"]} commenter{"s" if trig["comment_threads"] > 1 else ""}, {trig.get("comment_likes", 0)} likes)'
+        likes = f', {trig["comment_likes"]} likes' if trig.get("comment_likes") is not None else ""
+        trig_txt += f' ({trig["comment_threads"]} commenter{"s" if trig["comment_threads"] > 1 else ""}{likes})'
     sources = "".join(render_source(s) for s in a["sources"])
     return f'''
       <aside class="ann {a["type"]}{' community' if community else ''}">
@@ -398,7 +399,8 @@ def render_gate(guide):
         for h in unresolved_hidden(guide):
             body += (f'<div class="todo"><b>Check: {escape(h["label"])}</b><p>{escape(h["how_to_check"])}</p>'
                      f'<p class="why">Why: {escape(h["if_wrong"])}</p></div>')
-        body += '<p class="why">Add your answer and we\'ll finish fitting this guide to your toilet.</p>'
+        kind = guide.get("subject", {}).get("kind", "project").replace("_", " ")
+        body += f'<p class="why">Add your answers and we\'ll finish fitting this guide to your {escape(kind)}.</p>'
     cands = ""
     if out == "redirect" and gate.get("candidates"):
         cards = ""
