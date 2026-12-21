@@ -152,6 +152,7 @@ def check(guide):
                 continue
             kept.append(a)
         step["annotations"] = kept
+    warnings += check_series(guide)
     gate = guide.get("gate")
     if gate:
         sc, out = fit_score(guide), gate_outcome(guide)
@@ -162,6 +163,82 @@ def check(guide):
             warnings.append(f"gate outcome {gate['outcome']} differs from rules ({out}); using rules.")
             gate["outcome"] = out
     return warnings
+
+
+def check_series(guide):
+    """Fill gaps in the series list so a missing part is shown, not hidden."""
+    ser = guide.get("series")
+    if not ser:
+        return []
+    warnings = []
+    parts = ser.setdefault("parts", [])
+    vid = guide["video"]["youtube_id"]
+    if not any(e.get("status") == "this_video" for e in parts):
+        parts.append({"part": ser["part"], "youtube_id": vid, "title": guide["video"]["title"], "status": "this_video"})
+    for e in parts:
+        if e.get("status") == "found" and not e.get("youtube_id"):
+            warnings.append(f"series part {e.get('part')}: status found but no youtube_id; shown as not found.")
+            e["status"] = "not_found"
+    if ser.get("of"):
+        have = {e.get("part") for e in parts}
+        for n in range(1, ser["of"] + 1):
+            if n not in have:
+                warnings.append(f"series part {n} of {ser['of']} not listed; shown as not found.")
+                parts.append({"part": n, "status": "not_found"})
+    parts.sort(key=lambda e: (e.get("part") is None, e.get("part") or 0))
+    return warnings
+
+
+def render_series(guide, where):
+    """Series bar: 'top' under the summary, 'end' after the last step."""
+    ser = guide.get("series")
+    if not ser:
+        return ""
+    parts, part, of = ser["parts"], ser["part"], ser.get("of")
+    missing = [e for e in parts if e["status"] == "not_found"]
+    search = ser.get("search_url", "")
+    search_link = (f' <a href="{escape(search)}" target="_blank" rel="noopener">Search the channel</a>.'
+                   if search.startswith("https://") else "")
+    of_txt = f" of {of}" if of else ""
+    if where == "end":
+        nxt = next((e for e in parts if e.get("part") == part + 1), None)
+        if nxt is None:
+            return ""
+        if nxt and nxt["status"] != "not_found":
+            href = escape(nxt["guide_file"]) if nxt.get("guide_file") else watch_url(nxt["youtube_id"], 0)
+            label = escape(nxt.get("title") or f"Part {part + 1}")
+            kind = "guide" if nxt.get("guide_file") else "video"
+            body = (f'This video stops here, but the project doesn’t. Part {part + 1}: '
+                    f'<a href="{href}" target="_blank" rel="noopener">{label}</a> ({kind}).')
+        else:
+            body = (f'This video stops here, but the project continues in part {part + 1}, '
+                    f'which we couldn’t find.{search_link}')
+        return f'<div class="series series-end"><p><b>Not done yet.</b> {body}</p></div>'
+    lis = []
+    for e in parts:
+        n = f'Part {e["part"]}' if e.get("part") else "Related"
+        covers = f' <span class="covers">{escape(e["covers"])}</span>' if e.get("covers") else ""
+        if e["status"] == "this_video":
+            lis.append(f'<li class="here"><b>{n}</b> · this guide{covers}</li>')
+        elif e["status"] == "found":
+            title = escape(e.get("title") or e["youtube_id"])
+            link = f'<a href="{watch_url(e["youtube_id"], 0)}" target="_blank" rel="noopener">{title}</a>'
+            if e.get("guide_file"):
+                link += f' · <a href="{escape(e["guide_file"])}">guide</a>'
+            dur = f' · {mmss(int(e["duration_s"]))}' if e.get("duration_s") else ""
+            guess = ' <span class="guess">part number inferred</span>' if e.get("part_inferred") else ""
+            lis.append(f'<li><b>{n}</b> · {link}{dur}{covers}{guess}</li>')
+        else:
+            lis.append(f'<li class="missing"><b>{n}</b> · not found{covers}</li>')
+    warn = ""
+    if missing:
+        nums = ", ".join(str(e["part"]) for e in missing if e.get("part"))
+        warn = (f'<p class="series-warn">We couldn’t find part{"s" if len(missing) > 1 else ""} {nums}. '
+                f'The creator doesn’t link {"them" if len(missing) > 1 else "it"} clearly.{search_link}</p>')
+    note = f'<p class="series-note">{escape(ser["note"])}</p>' if ser.get("note") else ""
+    return f'''<div class="series"><h3>Part {part}{of_txt} of “{escape(ser["name"])}”</h3>
+  <p class="series-sum">This guide covers one video only. The full project spans {of or "several"} videos.</p>
+  <ol>{"".join(lis)}</ol>{warn}{note}</div>'''
 
 
 def render_source(src):
@@ -319,6 +396,13 @@ footer .fb{margin-top:10px;font-size:.95rem}
 .hs.differs{background:#ffedd5;color:#9a3412}.hs.unknown{background:#dbeafe;color:#1e40af}.hs.vid{background:#f1f5f9;color:#475569}
 .more summary{cursor:pointer;color:#6d28d9;font-size:.9rem}
 .todo{background:#fff;border:1px solid #bfdbfe;border-radius:8px;padding:6px 12px;margin:8px 0}.todo p{margin:.2em 0}
+.series{background:#fff;border:2px solid #0369a1;border-radius:12px;padding:6px 20px 12px;margin-bottom:20px}
+.series h3{margin:.6em 0 .1em;color:#0369a1}.series-sum{margin:.2em 0 .4em;color:var(--mute);font-size:.9rem}
+.series ol{list-style:none;padding:0;margin:.4em 0}.series li{padding:4px 0;border-top:1px solid var(--line)}
+.series li.here{color:var(--mute)}.series li.missing{color:#b91c1c}.series .covers{color:var(--mute);font-size:.88rem}
+.series .covers::before{content:"· "}.series .guess{font-size:.7rem;background:#fef9c3;color:#854d0e;padding:1px 6px;border-radius:99px}
+.series-warn{color:#b91c1c;font-size:.9rem;margin:.4em 0}.series-note{font-size:.9rem;margin:.4em 0}
+.series-end{border-style:dashed}.series-end p{margin:.5em 0}
 @media print{.player,.jump{display:none}.step{break-inside:avoid}}
 """
 
@@ -517,11 +601,13 @@ def render(guide):
 <div class="player"><div class="wrap"><div id="yt"></div></div></div>
 <main>
   <p>{escape(p["summary"])}</p>
+  {render_series(guide, "top")}
   {render_gate(guide)}
   {render_checks(guide)}
   {render_setup(guide)}
   <div class="kit">{render_items("Tools", p.get("tools"))}{render_items("Parts", p.get("parts"))}</div>
   {steps}
+  {render_series(guide, "end")}
 </main>
 <footer>
   Steps follow the video. Notes underneath are additions, each with its trigger and sources.

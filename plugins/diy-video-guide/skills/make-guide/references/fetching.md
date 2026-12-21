@@ -23,7 +23,8 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/fetch.py" ytdlp "<url>" "./diy-guides/<id>"
 
 This writes `video.json` (metadata, chapters, transcript segments and the
 filtered comments), `comments_all.json` (every comment, only for checking a
-claim) and `transcript.txt` (readable `[m:ss]` chunks). Read
+claim), `transcript.txt` (readable `[m:ss]` chunks) and, when the video looks
+like one part of a series, `series.json` (see [series.md](series.md)). Read
 `transcript.txt` first, then pull chapters, description and comments from
 `video.json`. The yt-dlp raw files (`*.info.json`, `*.json3`) can be deleted
 afterwards.
@@ -50,6 +51,10 @@ built-in browser), open `https://www.youtube.com/watch?v=<id>`:
   `{"text", "likes", "creator_replied"}`, write that to a file, and filter it:
   `python3 "${CLAUDE_SKILL_DIR}/scripts/fetch.py" comments raw_comments.json "./diy-guides/<id>"`.
   Then read only the filtered list.
+
+- **Series clues:** while the page is open, also read the end screen and
+  cards (`ytInitialPlayerResponse.endscreen` and `.cards`) and any playlist.
+  They are the usual place creators link the next part. See [series.md](series.md).
 
 Save what you collect as `transcript.txt` in the `[m:ss] text` form so later
 steps look the same whatever the route.

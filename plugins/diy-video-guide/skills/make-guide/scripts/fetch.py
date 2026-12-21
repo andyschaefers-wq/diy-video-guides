@@ -17,6 +17,15 @@ Two ways in, both standard library only:
       browser tools) the same way the ytdlp route does. The input is a JSON
       list of {"text": ..., "likes": N, "creator_replied": true/false}.
 
+  python3 fetch.py series <out_dir> [candidates.json]
+      Looks for signs that the video is one part of a series ("part 1 of 3",
+      "Pt. 2", a shared title prefix, other videos linked in the description)
+      and matches candidate videos to part numbers. The ytdlp route runs this
+      itself and also searches the creator's channel. With browser tools,
+      collect candidates yourself (end screen, cards, playlist, channel search)
+      as a JSON list of {"youtube_id", "title", "description", "channel", "via"}
+      and pass that file. Writes series.json into out_dir.
+
 Comments are filtered locally so Claude reads only the useful ones: each is
 scored by likes, keywords (wrong part, broke, torque...) and creator replies,
 near-duplicates are folded together with a count, and the top few are kept.
@@ -27,6 +36,7 @@ Writes into out_dir:
                      transcript segments, filtered comments
   transcript.txt     "[m:ss] text" lines, merged into ~15 s chunks for reading
   comments_all.json  every comment fetched, by likes (only open if needed)
+  series.json        only when the video looks like part of a series
 """
 import glob
 import json
@@ -36,6 +46,7 @@ import re
 import shutil
 import subprocess
 import sys
+from urllib.parse import quote
 
 ID_RE = re.compile(r"(?:v=|youtu\.be/|shorts/|embed/|live/)([A-Za-z0-9_-]{11})")
 
@@ -160,6 +171,222 @@ def write(out_dir, bundle):
         print("warning: no transcript found. Ask the reader to paste it (see fetching.md).", file=sys.stderr)
 
 
+# ---------- series detection ----------
+
+NUM_WORDS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7,
+             "eight": 8, "nine": 9, "ten": 10, "first": 1, "second": 2, "third": 3, "final": None}
+NUM = r"(\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten)"
+# Markers that are safe anywhere (title or description).
+PART_OF = re.compile(rf"\b(?:part|pt\.?|episode|ep\.?|video)\s*#?{NUM}\s*(?:of|/)\s*{NUM}\b", re.I)
+PART = re.compile(rf"\b(?:part|pt\.?|episode|ep\.?)\s*#?{NUM}\b", re.I)
+# Bare "1/3" or "(1 of 3)" only counts in a title (descriptions are full of 1/4" sizes).
+BARE_OF = re.compile(r"[(\[]\s*(\d{1,2})\s*(?:of|/)\s*(\d{1,2})\s*[)\]]|\b(\d{1,2})\s*/\s*(\d{1,2})\s*$", re.I)
+SERIES_WORDS = re.compile(r"\b(series|playlist|next video|previous video|last video|follow[- ]up|"
+                          r"continued|to be continued|in part|stay tuned)\b", re.I)
+VID_LINK = re.compile(r"(?:youtube\.com/(?:watch\?(?:[^\s]*&)?v=|shorts/|live/)|youtu\.be/)([A-Za-z0-9_-]{11})")
+LIST_LINK = re.compile(r"[?&]list=([A-Za-z0-9_-]{13,})")
+SPLIT = re.compile(r"\s+[|\-–—:]\s+")
+
+
+def num(x):
+    if x is None:
+        return None
+    x = x.lower()
+    return int(x) if x.isdigit() else NUM_WORDS.get(x)
+
+
+def part_marker(title, description=""):
+    """Return (part, of, where) from the strongest marker found, else (None, None, None)."""
+    for text, where in ((title or "", "title"), ((description or "")[:600], "description")):
+        m = PART_OF.search(text)
+        if m:
+            return num(m.group(1)), num(m.group(2)), where
+    m = BARE_OF.search(title or "")
+    if m:
+        a, b = (m.group(1), m.group(2)) if m.group(1) else (m.group(3), m.group(4))
+        if 0 < int(a) <= int(b) <= 20:
+            return int(a), int(b), "title"
+    for text, where in ((title or "", "title"), ((description or "")[:600], "description")):
+        m = PART.search(text)
+        if m:
+            return num(m.group(1)), None, where
+    return None, None, None
+
+
+def norm(t):
+    return re.sub(r"[^a-z0-9 ]+", " ", (t or "").lower()).split()
+
+
+def series_name(title):
+    """Guess the series name: the title with any part marker removed, cut at
+    the first ' | ' / ' - ' / ': ' when the left side is at least two words."""
+    t = PART_OF.sub("", title or "")
+    t = PART.sub("", t)
+    t = BARE_OF.sub("", t)
+    t = re.sub(r"[\s(\[\]),#|:-]+$", "", t).strip(" -|:")
+    pieces = SPLIT.split(t)
+    if len(pieces) > 1 and len(norm(pieces[0])) >= 2:
+        return pieces[0].strip()
+    return t.strip()
+
+
+def same_series(name, title):
+    """True when the candidate title starts with (or contains) the series name."""
+    a, b = norm(name), norm(title)
+    if len(a) < 2:
+        return False
+    return b[:len(a)] == a or " ".join(a) in " ".join(b)
+
+
+def series_hints(bundle):
+    title, desc = bundle.get("title", ""), bundle.get("description", "")
+    part, of, where = part_marker(title, desc)
+    linked = [v for v in dict.fromkeys(VID_LINK.findall(desc)) if v != bundle.get("youtube_id")]
+    lists = list(dict.fromkeys(LIST_LINK.findall(desc)))
+    words = sorted({m.group(0).lower() for m in SERIES_WORDS.finditer(desc[:1500])})
+    name = series_name(title)
+    return {
+        "looks_like_series": bool(part or words or lists),
+        "part": part, "of": of, "marker_in": where,
+        "name_guess": name,
+        "series_words_in_description": words,
+        "linked_videos": linked,
+        "linked_playlists": lists,
+        "search_query": name,
+    }
+
+
+def resolve_series(bundle, hints, candidates):
+    """Match candidates to part numbers. Returns the series.json body."""
+    me = {"youtube_id": bundle.get("youtube_id"), "title": bundle.get("title", ""),
+          "part": hints["part"], "status": "this_video", "found_via": [hints["marker_in"] or "title"]}
+    name, total = hints["name_guess"], hints["of"]
+    found = {}
+    for c in candidates:
+        vid = c.get("youtube_id")
+        if not vid or vid == me["youtube_id"]:
+            continue
+        p, o, where = part_marker(c.get("title", ""), c.get("description", ""))
+        named = same_series(name, c.get("title", ""))
+        linked = vid in hints["linked_videos"]
+        if not (named or linked or (p and o and o == total)):
+            continue
+        conf = "high" if (p and (named or linked)) else "medium" if (named or linked) else "low"
+        entry = found.setdefault(vid, {"youtube_id": vid, "title": c.get("title", ""), "part": p,
+                                       "status": "found", "found_via": [], "confidence": conf,
+                                       "duration_s": c.get("duration_s")})
+        if c.get("via") and c["via"] not in entry["found_via"]:
+            entry["found_via"].append(c["via"])
+        if p and not entry["part"]:
+            entry["part"] = p
+        if o and not total:
+            total = o
+        if ["low", "medium", "high"].index(conf) > ["low", "medium", "high"].index(entry["confidence"]):
+            entry["confidence"] = conf
+    parts = [me] + sorted(found.values(), key=lambda e: (e["part"] is None, e["part"] or 0))
+    if total:
+        have = {e["part"] for e in parts if e["part"]}
+        for n in range(1, total + 1):
+            if n not in have:
+                parts.append({"part": n, "title": "", "status": "not_found", "found_via": []})
+        parts.sort(key=lambda e: (e["part"] is None, e["part"] or 0))
+    missing = [e["part"] for e in parts if e["status"] == "not_found"]
+    loose = [e for e in parts if e["status"] == "found" and not e["part"]]
+    if len(missing) == 1 and len(loose) == 1:
+        # One gap and one unnumbered match from the same series: very likely that part.
+        loose[0].update(part=missing[0], part_inferred=True, confidence="medium")
+        parts = [e for e in parts if e["status"] != "not_found"]
+        parts.sort(key=lambda e: (e["part"] is None, e["part"] or 0))
+        missing = []
+    return {
+        "name": name, "part": hints["part"], "of": total,
+        "hints": hints, "parts": parts, "missing_parts": missing,
+        "candidates_checked": len(candidates),
+    }
+
+
+def write_series(out_dir, bundle, candidates):
+    hints = series_hints(bundle)
+    found = resolve_series(bundle, hints, candidates)
+    if not hints["looks_like_series"] and len(found["parts"]) < 2:
+        print("series: no sign this video is part of a series")
+        return None
+    with open(os.path.join(out_dir, "series.json"), "w", encoding="utf-8") as f:
+        json.dump(found, f, indent=1, ensure_ascii=False)
+    got = [str(e["part"] or "?") for e in found["parts"] if e["status"] == "found"]
+    print(f"series: {found['name']!r} part {found['part']} of {found['of'] or '?'}; "
+          f"found part(s) {', '.join(got) or 'none'}; missing {found['missing_parts'] or 'none'} "
+          f"-> {out_dir}/series.json")
+    return found
+
+
+def series_settings():
+    try:
+        with open(SETTINGS_PATH, encoding="utf-8") as f:
+            cfg = json.load(f).get("series", {})
+    except FileNotFoundError:
+        cfg = {}
+    return {"search_results": 20, "max_detail_checks": 6, **cfg}
+
+
+def ytdlp_candidates(exe, info, hints):
+    """Search the creator's channel for the series name and read the
+    descriptions of the closest matches (where 'part 2 of 3' usually is)."""
+    cfg = series_settings()
+    cands = []
+    chan = info.get("channel_url") or (f"https://www.youtube.com/channel/{info['channel_id']}"
+                                       if info.get("channel_id") else None)
+    if chan and hints["search_query"]:
+        url = f"{chan}/search?query={quote(hints['search_query'])}"
+        r = subprocess.run([exe, "--flat-playlist", "-J", "--playlist-end", str(cfg["search_results"]), url],
+                           capture_output=True, text=True)
+        try:
+            for e in json.loads(r.stdout).get("entries") or []:
+                if e.get("id") and len(e["id"]) == 11:
+                    cands.append({"youtube_id": e["id"], "title": e.get("title", ""),
+                                  "description": e.get("description") or "",
+                                  "duration_s": int(e["duration"]) if e.get("duration") else None,
+                                  "via": "channel_search"})
+        except (json.JSONDecodeError, AttributeError):
+            print("series: channel search failed, skipping it", file=sys.stderr)
+    for lst in hints["linked_playlists"][:2]:
+        r = subprocess.run([exe, "--flat-playlist", "-J", f"https://www.youtube.com/playlist?list={lst}"],
+                           capture_output=True, text=True)
+        try:
+            for e in json.loads(r.stdout).get("entries") or []:
+                cands.append({"youtube_id": e.get("id"), "title": e.get("title", ""), "via": "playlist"})
+        except (json.JSONDecodeError, AttributeError):
+            pass
+    # Read full metadata for the likeliest few: linked videos first, then name matches without a part number.
+    todo = list(hints["linked_videos"])
+    todo += [c["youtube_id"] for c in cands
+             if same_series(hints["name_guess"], c["title"]) and not part_marker(c["title"], c["description"])[0]]
+    for vid in list(dict.fromkeys(todo))[:cfg["max_detail_checks"]]:
+        r = subprocess.run([exe, "--skip-download", "-J", f"https://www.youtube.com/watch?v={vid}"],
+                           capture_output=True, text=True)
+        try:
+            d = json.loads(r.stdout)
+        except json.JSONDecodeError:
+            continue
+        cands.append({"youtube_id": vid, "title": d.get("title", ""), "description": d.get("description", ""),
+                      "duration_s": d.get("duration"),
+                      "via": "linked_in_description" if vid in hints["linked_videos"] else "channel_search"})
+    return cands
+
+
+def cmd_series(args):
+    if len(args) not in (1, 2):
+        sys.exit(__doc__)
+    out_dir = args[0]
+    with open(os.path.join(out_dir, "video.json"), encoding="utf-8") as f:
+        bundle = json.load(f)
+    cands = []
+    if len(args) == 2:
+        with open(args[1], encoding="utf-8") as f:
+            cands = json.load(f)
+    write_series(out_dir, bundle, cands)
+
+
 # ---------- yt-dlp ----------
 
 def parse_json3(path):
@@ -204,6 +431,7 @@ def from_info(info, transcript, source):
         "channel": info.get("channel") or info.get("uploader", ""),
         "duration_s": int(info.get("duration") or 0),
         "views": info.get("view_count"),
+        "channel_url": info.get("channel_url"),
         "upload_date": info.get("upload_date"),
         "description": info.get("description", ""),
         "chapters": [{"start_s": int(c["start_time"]), "title": c.get("title", "")}
@@ -239,6 +467,11 @@ def cmd_ytdlp(args):
     transcript, source = pick_subs(out_dir, vid, info)
     comments, bundle = from_info(info, transcript, source)
     write(out_dir, apply_comment_filter(bundle, comments, out_dir))
+    hints = series_hints(bundle)
+    if hints["looks_like_series"] or hints["linked_videos"]:
+        write_series(out_dir, bundle, ytdlp_candidates(exe, info, hints))
+    else:
+        print("series: no sign this video is part of a series")
 
 
 # ---------- pasted transcript ----------
@@ -302,7 +535,7 @@ def cmd_comments(args):
     print(f"kept {len(bundle['comments'])} of {bundle['comments_scanned']} comments in {target}")
 
 
-COMMANDS = {"ytdlp": cmd_ytdlp, "paste": cmd_paste, "comments": cmd_comments}
+COMMANDS = {"ytdlp": cmd_ytdlp, "paste": cmd_paste, "comments": cmd_comments, "series": cmd_series}
 
 if __name__ == "__main__":
     if len(sys.argv) < 2 or sys.argv[1] not in COMMANDS:

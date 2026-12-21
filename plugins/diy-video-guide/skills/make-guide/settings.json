@@ -20,5 +20,10 @@
     {"video_up_to_min": 30, "max_notes": 3},
     {"video_up_to_min": null, "max_notes": 2}
   ],
-  "pro_tips_per_step": 1
+  "pro_tips_per_step": 1,
+  "series": {
+    "_about": "Series lookup in fetch.py ytdlp. Doesn't count against the research search budget.",
+    "search_results": 20,
+    "max_detail_checks": 6
+  }
 }
