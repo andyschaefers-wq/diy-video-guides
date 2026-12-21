@@ -9,6 +9,7 @@ Standard library only. The same function (render) can be called from an MCP
 server tool that receives the JSON from Claude.
 """
 import json
+import os
 import sys
 from html import escape
 from urllib.parse import urlencode
@@ -20,8 +21,28 @@ TYPE_LABEL = {
     "safety": "Safety", "correction": "Correction", "spec": "Spec", "check": "Check",
     "clarification": "Clarification", "pro_tip": "Pro tip", "disputed": "Disputed",
 }
-MAX_PER_STEP = 3
-MAX_PRO_TIPS = 1
+SETTINGS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "settings.json")
+
+
+def load_settings():
+    try:
+        with open(SETTINGS_PATH, encoding="utf-8") as f:
+            return json.load(f)
+    except FileNotFoundError:
+        return {}
+
+
+SETTINGS = load_settings()
+MAX_PRO_TIPS = SETTINGS.get("pro_tips_per_step", 1)
+
+
+def max_notes(duration_s):
+    """Notes allowed per step for a video of this length (settings.json notes_per_step)."""
+    for tier in SETTINGS.get("notes_per_step", [{"video_up_to_min": None, "max_notes": 3}]):
+        up_to = tier.get("video_up_to_min")
+        if up_to is None or duration_s <= up_to * 60:
+            return tier["max_notes"]
+    return 3
 
 
 def mmss(s):
@@ -88,6 +109,7 @@ def gate_outcome(guide):
 def check(guide):
     """Enforce the credibility rules. Returns a list of warnings; fixes in place."""
     warnings = []
+    MAX_PER_STEP = max_notes(guide["video"].get("duration_s", 0))
     kept_h = []
     for h in guide.get("hidden_params", []):
         t = h.get("ties_to", {})

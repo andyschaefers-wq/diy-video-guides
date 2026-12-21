@@ -1,0 +1,24 @@
+{
+  "_about": "Tunable limits for make-guide. Edit the numbers here; fetch.py and render.py read this file. See the README section 'Tuning the limits'.",
+  "comments": {
+    "fetch_max": 400,
+    "keep_top": 40,
+    "max_chars": 400,
+    "duplicate_overlap": 0.6,
+    "likes_weight": 1.0,
+    "keyword_weight": 1.5,
+    "creator_reply_bonus": 2.0,
+    "keywords": [
+      "wrong", "doesn't fit", "didn't fit", "does not fit", "won't fit", "instead", "different",
+      "mine has", "my truck", "my car", "broke", "broken", "snap", "snapped", "strip", "stripped",
+      "crack", "leak", "torque", "ft-lb", "ft lb", "spec", "size", "careful", "warning", "mistake",
+      "don't", "never", "make sure", "forgot", "missed", "skip", "sequence", "order", "won't start",
+      "no start", "bought", "returned", "part number", "model", "year"
+    ]
+  },
+  "notes_per_step": [
+    {"video_up_to_min": 30, "max_notes": 3},
+    {"video_up_to_min": null, "max_notes": 2}
+  ],
+  "pro_tips_per_step": 1
+}

@@ -7,7 +7,7 @@ What you need, in order of importance:
 3. **Chapters** (the creator's own timestamps). When present, use them as step
    boundaries and set `video.creator_chapters: true`.
 4. **Description**. Often names the exact part, size or model used.
-5. **Top comments**, sorted by likes (about 100 to 200). They trigger research
+5. **Top comments**, filtered locally by `fetch.py` (limits in `settings.json`). They trigger research
    and reveal hidden parameters ("bought the wrong size", "didn't work on my Kohler").
 
 How this works depends on the user's machine, so try these in order and move
@@ -18,11 +18,12 @@ on as soon as one fails. Tell the user in one line which route you used.
 Check `yt-dlp --version`. If it's installed:
 
 ```bash
-python3 "${CLAUDE_SKILL_DIR}/scripts/fetch.py" ytdlp "<url>" "./diy-guides/<id>" --comments 150
+python3 "${CLAUDE_SKILL_DIR}/scripts/fetch.py" ytdlp "<url>" "./diy-guides/<id>"
 ```
 
-This writes `video.json` (metadata, chapters, transcript segments, comments
-sorted by likes) and `transcript.txt` (readable `[m:ss]` chunks). Read
+This writes `video.json` (metadata, chapters, transcript segments and the
+filtered comments), `comments_all.json` (every comment, only for checking a
+claim) and `transcript.txt` (readable `[m:ss]` chunks). Read
 `transcript.txt` first, then pull chapters, description and comments from
 `video.json`. The yt-dlp raw files (`*.info.json`, `*.json3`) can be deleted
 afterwards.
@@ -43,9 +44,12 @@ built-in browser), open `https://www.youtube.com/watch?v=<id>`:
 - **Transcript:** expand the description, click "Show transcript", and read the
   segment list from the panel. Fetching the caption `baseUrl` directly often
   returns an empty body, so use the panel.
-- **Comments:** scroll down to load comments (`ytd-comment-thread-renderer`),
-  switch the sort to "Top comments", and read about 100 to 200 with their like
-  counts. Note whether the creator replied.
+- **Comments:** scroll down to load comments (`ytd-comment-thread-renderer`)
+  with the sort on "Top comments". Don't read them in the browser: save them
+  with a script in the page as a JSON list of
+  `{"text", "likes", "creator_replied"}`, write that to a file, and filter it:
+  `python3 "${CLAUDE_SKILL_DIR}/scripts/fetch.py" comments raw_comments.json "./diy-guides/<id>"`.
+  Then read only the filtered list.
 
 Save what you collect as `transcript.txt` in the `[m:ss] text` form so later
 steps look the same whatever the route.

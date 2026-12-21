@@ -35,7 +35,10 @@ Output: `guide.json`, matching `schemas/schema.json` (version `0.4`).
 ## 3. Comment scan (the trigger)
 
 Comments decide where research goes; they are not sources of truth by
-themselves. Read the top 100 to 200 by likes and group them by claim. A claim
+themselves. `fetch.py` has already filtered them: `video.json` holds the top
+few (scored by likes, keywords and creator replies), with `similar` counting
+the near-duplicates folded into each one. Read those and group them by claim.
+Open `comments_all.json` only to check a specific claim. A claim
 becomes a research trigger when one of these holds:
 
 - 2 or more independent commenters raise it, or
@@ -89,7 +92,7 @@ Types, in the order the renderer ranks them:
 - `pro_tip`: makes it easier or better. At most 1 per step.
 - `disputed`: credible disagreement without enough evidence to override.
 
-At most 3 per step. If more qualify, keep the highest ranked and log the rest
+At most the per-step cap in `settings.json` (`notes_per_step`, which depends on video length; the renderer enforces it). If more qualify, keep the highest ranked and log the rest
 in `research.dropped` with reason `over_cap`. Drop low-impact trivia
 (`low_impact`) rather than filling the cap.
 

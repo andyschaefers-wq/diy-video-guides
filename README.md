@@ -74,6 +74,27 @@ python3 -m http.server
 # then open http://localhost:8000/guide.html
 ```
 
+## Tuning the limits
+
+The limits that control how much Claude reads and writes are in one file,
+[`plugins/diy-video-guide/skills/make-guide/settings.json`](plugins/diy-video-guide/skills/make-guide/settings.json).
+Change a number there and the next guide uses it; no code changes needed.
+
+| Setting | Default | What it does |
+| - | - | - |
+| `comments.fetch_max` | 400 | Comments fetched from YouTube (yt-dlp route). |
+| `comments.keep_top` | 40 | Comments Claude actually reads after local filtering. Raise it if guides miss things commenters raised; lower it to save tokens. |
+| `comments.keywords` | wrong, broke, torque... | Words that push a comment up the list. Add words for your kind of project. |
+| `comments.keyword_weight`, `likes_weight`, `creator_reply_bonus` | 1.5, 1.0, 2.0 | How much keywords, likes (counted on a log scale) and a reply from the creator count in the score. |
+| `comments.duplicate_overlap` | 0.6 | How alike two comments must be (share of words) to be folded into one with a count. |
+| `comments.max_chars` | 400 | Long comments are cut to this length. |
+| `notes_per_step` | 3 up to 30 min, then 2 | Notes allowed on each step, by video length. Add rows to make more tiers; `null` means "any length". |
+| `pro_tips_per_step` | 1 | Pro tips allowed on each step. |
+
+Every comment fetched is still saved in `comments_all.json` next to the guide,
+so nothing is lost by filtering. If you change a default, please say why in the
+pull request or issue so we can learn from it.
+
 ## Example
 
 [`examples/toilet-flapper/`](plugins/diy-video-guide/skills/make-guide/examples/toilet-flapper/)
