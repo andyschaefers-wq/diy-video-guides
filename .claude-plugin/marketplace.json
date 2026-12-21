@@ -1,0 +1,14 @@
+{
+  "name": "diy-video-guides",
+  "description": "Turn YouTube DIY videos into step-by-step guides with your own Claude",
+  "owner": {
+    "name": "Andy (andyschaefers-wq)"
+  },
+  "plugins": [
+    {
+      "name": "diy-video-guide",
+      "source": "./plugins/diy-video-guide",
+      "description": "Turn a YouTube DIY video into a step-by-step HTML guide with timestamp buttons, sourced notes, a 'Check before you start' box and a fit check for your setup"
+    }
+  ]
+}

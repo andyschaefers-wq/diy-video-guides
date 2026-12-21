@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+diy-guides/
+.DS_Store

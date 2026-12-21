@@ -1,0 +1,158 @@
+{
+  "schema_version": "0.4",
+  "guide_video_id": "SGdDLHbP-l0",
+  "intake": {
+    "kind": "toilet",
+    "prompt_shown": "Describe your whole setup, not just the parts that differ from the video. We use every detail twice: to check whether this video fits your project, and, if it doesn't, to search for one that does. A detail that matches the video still matters, because it tells us what a better video must also match. Fill in every field you can. If you don't know a value, choose \"don't know\" rather than skipping it.",
+    "required_params": [
+      "toilet.brand",
+      "toilet.model",
+      "toilet.flush_valve_type",
+      "toilet.flush_valve_size",
+      "problem.symptom"
+    ],
+    "provided": [
+      "toilet.brand",
+      "toilet.model",
+      "toilet.flush_valve_type",
+      "toilet.flush_valve_size",
+      "problem.symptom"
+    ],
+    "missing": [],
+    "complete": true,
+    "reader_confirmed_full_setup": true,
+    "hidden_asked": [
+      "toilet.flush_valve_type",
+      "toilet.flush_valve_size",
+      "toilet.gallons_per_flush",
+      "flapper.mounting"
+    ],
+    "unresolved_hidden": []
+  },
+  "target": {
+    "label": "Example reader: Kohler Cimarron with a canister flush valve",
+    "params": {
+      "toilet.brand": {
+        "value": "Kohler",
+        "label": "Toilet brand",
+        "from": "reader"
+      },
+      "toilet.model": {
+        "value": "Cimarron (Class Five)",
+        "label": "Model",
+        "from": "reader"
+      },
+      "toilet.flush_valve_type": {
+        "value": "tall canister",
+        "label": "Flush valve type",
+        "from": "reader"
+      },
+      "toilet.flush_valve_size": {
+        "value": "3 in",
+        "label": "Flush valve opening",
+        "from": "reader"
+      },
+      "toilet.gallons_per_flush": {
+        "value": "1.28",
+        "label": "Gallons per flush",
+        "from": "reader"
+      },
+      "problem.symptom": {
+        "value": "runs constantly",
+        "label": "Symptom",
+        "from": "reader"
+      }
+    },
+    "differences": [
+      {
+        "param": "toilet.flush_valve_type",
+        "video_value": "rubber flapper",
+        "target_value": "tall canister",
+        "impact": "guide_not_applicable",
+        "hard_stop": true,
+        "summary": "A canister valve has no flapper. It lifts a cylinder off a round seal, so steps 1 and 4 to 6 don't exist on this toilet."
+      },
+      {
+        "param": "toilet.flush_valve_size",
+        "video_value": "2 in",
+        "target_value": "3 in",
+        "impact": "some_steps",
+        "hard_stop": false,
+        "summary": "Different part size, but moot given the valve type."
+      }
+    ]
+  },
+  "gate": {
+    "outcome": "redirect",
+    "score": 0.38,
+    "hard_stops": [
+      "toilet.flush_valve_type"
+    ],
+    "stage": "prescreen",
+    "message": "This video replaces a rubber flapper, but your Kohler has a canister flush valve, which doesn't use one. Shutting off, draining and testing still carry over; the repair itself doesn't.",
+    "candidates": [
+      {
+        "youtube_id": "kOViZv8RoQI",
+        "title": "How to Replace a Kohler Class 5 Canister Flush Valve Seal",
+        "channel": "Simple Tasks",
+        "duration_s": 223,
+        "views": 6600,
+        "est_score": 0.9,
+        "reason": "Same toilet family as yours (Class Five) and the same canister seal repair.",
+        "screened_from": [
+          "title",
+          "description"
+        ]
+      },
+      {
+        "youtube_id": "1Wy4fk_H50s",
+        "title": "Replace the Kohler Canister Flush Valve Seal - Kohler Toilet Running",
+        "channel": "FIX IT Home Improvement Channel",
+        "duration_s": 119,
+        "views": 1100000,
+        "est_score": 0.85,
+        "reason": "Canister seal replacement for a running Kohler; widely watched, but doesn't name the toilet model.",
+        "screened_from": [
+          "title",
+          "description"
+        ]
+      }
+    ],
+    "proceed_anyway": false
+  },
+  "step_fit": {
+    "s1": {
+      "status": "skip",
+      "because": [
+        "toilet.flush_valve_type"
+      ]
+    },
+    "s2": {
+      "status": "same"
+    },
+    "s3": {
+      "status": "same"
+    },
+    "s4": {
+      "status": "skip",
+      "because": [
+        "toilet.flush_valve_type"
+      ]
+    },
+    "s5": {
+      "status": "skip",
+      "because": [
+        "toilet.flush_valve_type"
+      ]
+    },
+    "s6": {
+      "status": "skip",
+      "because": [
+        "toilet.flush_valve_type"
+      ]
+    },
+    "s7": {
+      "status": "same"
+    }
+  }
+}

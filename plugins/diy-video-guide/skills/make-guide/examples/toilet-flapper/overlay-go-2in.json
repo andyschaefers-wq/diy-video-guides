@@ -1,0 +1,103 @@
+{
+  "schema_version": "0.4",
+  "guide_video_id": "SGdDLHbP-l0",
+  "intake": {
+    "kind": "toilet",
+    "prompt_shown": "Describe your whole setup, not just the parts that differ from the video. We use every detail twice: to check whether this video fits your project, and, if it doesn't, to search for one that does. A detail that matches the video still matters, because it tells us what a better video must also match. Fill in every field you can. If you don't know a value, choose \"don't know\" rather than skipping it.",
+    "required_params": [
+      "toilet.brand",
+      "toilet.model",
+      "toilet.flush_valve_type",
+      "toilet.flush_valve_size",
+      "problem.symptom"
+    ],
+    "provided": [
+      "toilet.brand",
+      "toilet.model",
+      "toilet.flush_valve_type",
+      "toilet.flush_valve_size",
+      "problem.symptom"
+    ],
+    "missing": [],
+    "complete": true,
+    "reader_confirmed_full_setup": true,
+    "hidden_asked": [
+      "toilet.flush_valve_type",
+      "toilet.flush_valve_size",
+      "toilet.gallons_per_flush",
+      "flapper.mounting"
+    ],
+    "unresolved_hidden": []
+  },
+  "target": {
+    "label": "Example reader: Glacier Bay, 2-inch flapper",
+    "params": {
+      "toilet.brand": {
+        "value": "Glacier Bay",
+        "label": "Toilet brand",
+        "from": "reader"
+      },
+      "toilet.model": {
+        "value": "don't know",
+        "label": "Model",
+        "from": "reader"
+      },
+      "toilet.flush_valve_type": {
+        "value": "rubber flapper",
+        "label": "Flush valve type",
+        "from": "reader"
+      },
+      "toilet.flush_valve_size": {
+        "value": "2 in",
+        "label": "Flush valve opening",
+        "from": "reader"
+      },
+      "problem.symptom": {
+        "value": "runs for a few seconds every hour",
+        "label": "Symptom",
+        "from": "reader"
+      },
+      "toilet.gallons_per_flush": {
+        "value": "1.6",
+        "label": "Gallons per flush",
+        "from": "reader"
+      },
+      "flapper.mounting": {
+        "value": "side pegs",
+        "label": "How the flapper attaches",
+        "from": "reader"
+      }
+    },
+    "differences": []
+  },
+  "gate": {
+    "outcome": "go",
+    "score": 1.0,
+    "hard_stops": [],
+    "stage": "prescreen",
+    "message": "Good match. Every step applies to your toilet as shown."
+  },
+  "step_fit": {
+    "s1": {
+      "status": "same"
+    },
+    "s2": {
+      "status": "same"
+    },
+    "s3": {
+      "status": "same"
+    },
+    "s4": {
+      "status": "same"
+    },
+    "s5": {
+      "status": "same"
+    },
+    "s6": {
+      "status": "same"
+    },
+    "s7": {
+      "status": "same"
+    }
+  }
+}

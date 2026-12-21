@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Replace a toilet flapper to stop a running toilet</title><style>
+:root{--ink:#1d232a;--mute:#5b6570;--line:#e3e6ea;--bg:#fafaf8;--card:#fff;--accent:#c2410c}
+*{box-sizing:border-box}body{margin:0;font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);background:var(--bg)}
+header{padding:24px 20px 8px;max-width:860px;margin:auto}h1{font-size:1.6rem;margin:.2em 0}
+.meta{color:var(--mute);font-size:.9rem}.draft{background:#fff4d6;border:1px solid #f0d58a;padding:8px 12px;border-radius:8px;margin:12px 0;font-size:.9rem}
+.player{position:sticky;top:0;z-index:5;background:#000}.player .wrap{max-width:860px;margin:auto;aspect-ratio:16/9;max-height:42vh}
+#yt{width:100%;height:100%}
+.player.off{background:#1d232a;color:#fff}.player.off .wrap{aspect-ratio:auto;max-height:none;padding:14px 20px;font-size:.92rem}
+.player.off a{color:#fdba74}
+main{max-width:860px;margin:auto;padding:12px 20px 60px}
+.kit{display:flex;gap:32px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 20px;margin-bottom:20px}
+.kit h3{font-size:.95rem;margin:.8em 0 .3em}.kit ul{margin:0 0 .8em;padding-left:18px}.itemspec{color:var(--mute)}
+.added{font-size:.7rem;background:#e0f2fe;color:#075985;padding:1px 6px;border-radius:99px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin:14px 0}
+.step-head{display:flex;align-items:center;gap:12px}.step h2{font-size:1.15rem;margin:0;flex:1}
+.done input{display:none}.done span{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;border:2px solid var(--ink);font-weight:700;cursor:pointer}
+.done input:checked+span{background:#15803d;border-color:#15803d;color:#fff}
+.step:has(.done input:checked) .text{color:var(--mute)}
+.jump{text-decoration:none;white-space:nowrap;border:0;background:var(--accent);color:#fff;font-weight:600;padding:8px 14px;border-radius:99px;cursor:pointer;font-size:.95rem}
+.jump:hover{filter:brightness(1.1)}
+.text{margin:.7em 0 .3em}.quote{color:var(--mute);font-style:italic;font-size:.88rem;margin:.2em 0 .6em}
+.ann{border-left:4px solid #94a3b8;background:#f6f7f9;border-radius:0 8px 8px 0;padding:8px 12px;margin:10px 0}
+.ann p{margin:.3em 0}.ann .why{color:var(--mute);font-size:.9rem}
+.ann-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.78rem}
+.badge{font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:2px 8px;border-radius:4px;color:#fff;background:#64748b}
+.safety{border-color:#b91c1c}.safety .badge{background:#b91c1c}
+.correction{border-color:#7c3aed}.correction .badge{background:#7c3aed}
+.spec{border-color:#0369a1}.ann.spec .badge{background:#0369a1}
+.check{border-color:#15803d}.check .badge{background:#15803d}
+.clarification{border-color:#a16207}.clarification .badge{background:#a16207}
+.pro_tip{border-color:#c2410c}.pro_tip .badge{background:#c2410c}
+.disputed{border-color:#be185d}.disputed .badge{background:#be185d}
+.community{background:#fbfbfb;border-left-style:dashed}
+.conf{color:var(--mute)}.conf.high::before{content:"●●● "}.conf.medium::before{content:"●●○ "}.conf.low::before{content:"●○○ "}
+.trig{color:var(--mute)}.trig::before{content:"· "}
+details{font-size:.85rem;color:var(--mute)}details ul{padding-left:18px;margin:.3em 0}
+.tier{font-size:.7rem;font-weight:700;padding:0 5px;border-radius:3px;background:#e2e8f0;color:#334155}.tier.t1{background:#dcfce7;color:#166534}.tier.t2{background:#e0f2fe;color:#075985}
+q{font-style:italic}
+footer{max-width:860px;margin:auto;padding:0 20px 40px;color:var(--mute);font-size:.85rem}
+footer .fb{margin-top:10px;font-size:.95rem}
+.setup{color:var(--mute);font-size:.9rem}
+.fit-panel{background:#fff;border:2px solid #0f766e;border-radius:12px;padding:6px 20px 14px;margin-bottom:20px}
+.fit-panel h3{margin:.6em 0 .2em;color:#0f766e}.fit-sum{margin:.2em 0 .6em}.blocker{color:#b91c1c;font-weight:700}
+.fit-panel table{width:100%;border-collapse:collapse;font-size:.9rem}.fit-panel th,.fit-panel td{text-align:left;padding:5px 8px;border-top:1px solid var(--line);vertical-align:top}
+.fit-panel tr.diff td{background:#fff7ed}.fit-panel tr.diff td:nth-child(3){font-weight:700;color:#c2410c}
+.fit-chip{font-size:.7rem;font-weight:700;padding:2px 8px;border-radius:99px;vertical-align:middle;margin-left:6px;white-space:nowrap}
+.fit-chip.same{background:#dcfce7;color:#166534}.fit-chip.modified{background:#ffedd5;color:#9a3412}
+.fit-chip.skip{background:#e2e8f0;color:#475569}.fit-chip.extra_step{background:#e0e7ff;color:#3730a3}.fit-chip.unknown{background:#fef9c3;color:#854d0e}
+.fit-box{border:2px solid #f97316;background:#fff7ed;border-radius:8px;padding:8px 12px;margin:10px 0}.fit-box p{margin:.3em 0}
+.fit-box.unknown{border-color:#eab308;background:#fefce8}
+.step.fit-modified{border-color:#fdba74}.step.fit-skip{opacity:.55}
+.gate{border-radius:12px;padding:8px 20px 14px;margin-bottom:16px;border:2px solid}
+.gate p{margin:.4em 0}.gate-head{display:flex;justify-content:space-between;align-items:center;font-size:1.1rem;margin-top:.4em}
+.gscore{font-size:.85rem;font-weight:700;padding:2px 10px;border-radius:99px;background:#fff}
+.gate.go{border-color:#16a34a;background:#f0fdf4}.gate.warn{border-color:#eab308;background:#fefce8}
+.gate.redirect{border-color:#dc2626;background:#fef2f2}.gate.need_info{border-color:#2563eb;background:#eff6ff}
+.gate h4{margin:.8em 0 .4em}.cands{display:grid;gap:10px}
+.cand{display:flex;gap:12px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;color:inherit;text-decoration:none}
+.cand:hover{border-color:#dc2626}.cand img{width:160px;height:90px;object-fit:cover;border-radius:6px;background:#ddd;flex:none}
+.cmeta,.cscore{font-size:.82rem;color:var(--mute)}.cscore{font-weight:600;color:#166534}
+.proceed{margin-top:12px;border:1px solid #dc2626;background:#fff;color:#b91c1c;font-weight:600;padding:8px 14px;border-radius:99px;cursor:pointer}
+.gate.dismissed .cands,.gate.dismissed h4,.gate.dismissed .proceed{display:none}
+.checks{background:#fff;border:2px solid #7c3aed;border-radius:12px;padding:6px 20px 12px;margin-bottom:20px}
+.checks h3{margin:.6em 0 .1em;color:#6d28d9}.checks ol{padding-left:20px;margin:.4em 0}.hp{margin:.8em 0}.hp p{margin:.2em 0}
+.hp-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.hp-foot{font-size:.82rem;color:var(--mute)}
+.hp-foot details{display:inline-block;margin-left:8px}
+.hs{font-size:.75rem;font-weight:700;padding:2px 8px;border-radius:99px}.hs.ok{background:#dcfce7;color:#166534}
+.hs.differs{background:#ffedd5;color:#9a3412}.hs.unknown{background:#dbeafe;color:#1e40af}.hs.vid{background:#f1f5f9;color:#475569}
+.more summary{cursor:pointer;color:#6d28d9;font-size:.9rem}
+.todo{background:#fff;border:1px solid #bfdbfe;border-radius:8px;padding:6px 12px;margin:8px 0}.todo p{margin:.2em 0}
+@media print{.player,.jump{display:none}.step{break-inside:avoid}}
+</style></head>
+<body>
+<header>
+  <h1>Replace a toilet flapper to stop a running toilet</h1>
+  <div class="meta">From the video “How to Replace a Toilet Flapper - Plumbing Tips - Korky Universal Ultra” · Weekend Home Projects · 3:50 · easy · about 15 min</div>
+  <div class="draft"><b>DRAFT</b> · Sample built by Claude for schema review. Step text paraphrases the auto transcript. Not yet checked by Andy.</div>
+</header>
+<div class="player"><div class="wrap"><div id="yt"></div></div></div>
+<main>
+  <p>A worn rubber flapper lets water seep from the tank into the bowl, so the tank keeps refilling. Swapping it is a no-tool job that takes about 15 minutes.</p>
+  
+  
+  <div class="checks">
+    <h3>Check before you start</h3>
+    <p class="why">Details that often differ from the video and that most people don't think to check.</p>
+    <ol>
+      <li class="hp">
+        <div class="hp-head"><b>Flapper or canister?</b><span class="hs vid">Video: rubber flapper</span></div>
+        <p><b>How to check:</b> Lift the tank lid and press the handle. A rubber disc that swings up off the drain is a flapper. A plastic cylinder that lifts straight up around a center tube is a tower or canister valve (common on Kohler).</p>
+        <p class="why"><b>If you skip it:</b> Canister and tower valves have no flapper, so this whole guide doesn&#x27;t apply and the part won&#x27;t fit.</p>
+        <div class="hp-foot">Affects <a href="#s1">step 1</a>, <a href="#s4">step 4</a>, <a href="#s6">step 6</a>, Toilet flapper <details><summary>Sources</summary><ul><li><span class="tier t2">Tier 2</span> <a href="https://www.familyhandyman.com/list/toilet-flush-valve-types/" target="_blank" rel="noopener">Family Handyman, 7 Toilet Flush Valve Types To Know</a> <q>a hollow plastic cylinder instead of a flapper</q></li></ul></details></div>
+      </li>
+      <li class="hp">
+        <div class="hp-head"><b>2-inch or 3-inch flapper?</b><span class="hs vid">Video: 2 in</span></div>
+        <p><b>How to check:</b> Shut off the water and flush to empty the tank, then lift the flapper and measure across the drain opening. Or search your toilet&#x27;s model number (stamped inside the tank) with the word &quot;flapper&quot;.</p>
+        <p class="why"><b>If you skip it:</b> A flapper for the wrong size won&#x27;t seal, so the toilet keeps running and you make a second trip to the store.</p>
+        <div class="hp-foot">Affects <a href="#s1">step 1</a>, Toilet flapper, Korky Ultra flapper (used in video) <details><summary>Sources</summary><ul><li><span class="tier t1">Tier 1</span> <a href="https://www.korky.com/parts/flapper-seal-replacements/ultra-high-performance-flapper" target="_blank" rel="noopener">Korky Ultra flapper product page</a></li><li><span class="tier t1">Tier 1</span> <a href="https://www.korky.com/parts/flapper-seal-replacements/3-premium-universal-flapper" target="_blank" rel="noopener">Korky 3-inch Premium flapper product page</a></li></ul></details></div>
+      </li>
+      <li class="hp">
+        <div class="hp-head"><b>Gallons per flush</b></div>
+        <p><b>How to check:</b> Look for a number followed by GPF or LPF stamped on the bowl behind the seat or inside the tank.</p>
+        <p class="why"><b>If you skip it:</b> An adjustable flapper set for the wrong tank gives a weak flush, a double flush, or wastes water.</p>
+        <div class="hp-foot">Affects <a href="#s5">step 5</a> <details><summary>Sources</summary><ul><li><span class="tier t1">Tier 1</span> <a href="https://www.korky.com/parts/flapper-seal-replacements/ultra-high-performance-flapper" target="_blank" rel="noopener">Korky Ultra flapper product page</a></li></ul></details></div>
+      </li></ol><details class="more"><summary>1 more check</summary><ol>
+      <li class="hp">
+        <div class="hp-head"><b>How the flapper attaches</b><span class="hs vid">Video: side pegs</span></div>
+        <p><b>How to check:</b> Look where the old flapper&#x27;s arms meet the tall overflow tube. Some Kohler and Mansfield toilets use different pegs that need the new flapper&#x27;s arms adjusted.</p>
+        <p class="why"><b>If you skip it:</b> The new flapper sits crooked and leaks.</p>
+        <div class="hp-foot">Affects <a href="#s6">step 6</a> <details><summary>Sources</summary><ul><li><span class="tier t1">Tier 1</span> <a href="https://www.korky.com/sites/default/files/2026-04/3060bp-instructions.pdf" target="_blank" rel="noopener">Korky 3060BP instructions (PDF)</a> <q>Pull &amp; Twist Mounting Arms</q></li></ul></details></div>
+      </li></ol></details>
+  </div>
+  <p class="setup">Video setup: Toilet brand: <b>not stated?</b> · Model: <b>not stated?</b> · Flush valve type: <b>rubber flapper</b> · Flush valve opening: <b>2 in</b> · Symptom: <b>runs every few hours</b> · Replacement flapper: <b>Korky Ultra (part 100)</b></p>
+  <div class="kit"><div><h3>Tools</h3><ul><li>No tools needed</li><li>Scrub pad or old toothbrush <span class="itemspec">for the flush valve seat</span> <span class="added">added</span></li><li>Food coloring or dye tablet <span class="itemspec">for the leak test</span> <span class="added">added</span></li></ul></div><div><h3>Parts</h3><ul><li>Toilet flapper <span class="itemspec">2&quot; standard or 3&quot; jumbo, match your flush valve opening</span></li><li>Korky Ultra flapper (used in video) <span class="itemspec">Korky part 100 / 100BP, fits 2&quot; valves</span> <span class="added">added</span></li></ul></div></div>
+  
+    <section class="step fit-" id="s1">
+      <div class="step-head">
+        <label class="done"><input type="checkbox" data-step="s1"><span>1</span></label>
+        <h2>Buy the right size flapper </h2>
+        <a class="jump" href="https://www.youtube.com/watch?v=SGdDLHbP-l0&amp;t=5s" target="yt-video" rel="noopener" data-t="5">▶ 0:05</a>
+      </div>
+      <p class="text">Flappers come in two sizes: 2-inch (standard) and 3-inch (jumbo). Measure the opening in the bottom of your tank before you go to the store so you buy the right one.</p><p class="quote">“go ahead and measure your opening before you go save you a little bit of time”</p>
+    </section>
+    <section class="step fit-" id="s2">
+      <div class="step-head">
+        <label class="done"><input type="checkbox" data-step="s2"><span>2</span></label>
+        <h2>Turn off the water </h2>
+        <a class="jump" href="https://www.youtube.com/watch?v=SGdDLHbP-l0&amp;t=25s" target="yt-video" rel="noopener" data-t="25">▶ 0:25</a>
+      </div>
+      <p class="text">Turn off the water supply to the toilet at the shutoff valve.</p><p class="quote">“the first step we&#x27;re going to take here is turn off the water”</p>
+    </section>
+    <section class="step fit-" id="s3">
+      <div class="step-head">
+        <label class="done"><input type="checkbox" data-step="s3"><span>3</span></label>
+        <h2>Drain the tank </h2>
+        <a class="jump" href="https://www.youtube.com/watch?v=SGdDLHbP-l0&amp;t=34s" target="yt-video" rel="noopener" data-t="34">▶ 0:34</a>
+      </div>
+      <p class="text">Hold the flush lever down until the tank empties. A running toilet isn&#x27;t always the flapper: the float may be set too high, or the refill tube may need shortening.</p><p class="quote">“the float height may need adjusted or the refill tube may need to be shortened or in my case the flapper replaced”</p>
+      <aside class="ann check">
+        <div class="ann-head">
+          <span class="badge">Check</span>
+          <span class="conf high">high confidence</span>
+          <span class="trig">Missing from video</span>
+        </div>
+        <p>Confirm it&#x27;s the flapper before buying parts: put a few drops of food coloring in the tank, wait 10 minutes without flushing, and look for color in the bowl.</p><p class="why">The video names three possible causes but doesn&#x27;t show how to tell them apart.</p>
+        <details><summary>Sources</summary><ul><li><span class="tier t2">Tier 2</span> <a href="https://www.hendersonvillenc.gov/sites/default/files/uploads/departments/water/Educational-Campaigns/read-this-before-you-flip-your-flapper.pdf" target="_blank" rel="noopener">City of Hendersonville water dept., &quot;Read this before you flip your flapper&quot;</a></li></ul></details>
+      </aside>
+    </section>
+    <section class="step fit-" id="s4">
+      <div class="step-head">
+        <label class="done"><input type="checkbox" data-step="s4"><span>4</span></label>
+        <h2>Remove the old flapper </h2>
+        <a class="jump" href="https://www.youtube.com/watch?v=SGdDLHbP-l0&amp;t=52s" target="yt-video" rel="noopener" data-t="52">▶ 0:52</a>
+      </div>
+      <p class="text">Unhook the chain from the flush lever. Slide the flapper&#x27;s side ears off the pegs on the overflow tube. Old flappers stop sealing because they sit in water all day and the rubber wears out.</p><p class="quote">“they have just a little slot in the side that holds onto the fill tube”</p>
+      <aside class="ann spec">
+        <div class="ann-head">
+          <span class="badge">Spec</span>
+          <span class="conf high">high confidence</span>
+          <span class="trig">Raised in comments (2 commenters, 13 likes)</span>
+        </div>
+        <p>Before fitting the new flapper, wipe the flush valve seat (the rim the flapper rests on) clean of sediment and hard-water scale.</p><p class="why">A new flapper on a crusty seat will still leak. One commenter found cleaning alone fixed their toilet.</p>
+        <details><summary>Sources</summary><ul><li><span class="tier t1">Tier 1</span> <a href="https://www.korky.com/toilet-repair-help/how-to-replace-toilet-flapper" target="_blank" rel="noopener">Korky, How to Replace a Toilet Flapper</a> <q>Start by cleaning the flush valve and ensuring there is no sediment or debris.</q></li><li><span class="tier t3">Tier 3</span> YouTube comments on this video (2 threads)</li></ul></details>
+      </aside>
+      <aside class="ann pro_tip community">
+        <div class="ann-head">
+          <span class="badge">Pro tip</span>
+          <span class="conf medium">medium confidence</span>
+          <span class="trig">Raised in comments (1 commenter, 23 likes)</span>
+        </div>
+        <p>Commenters suggest: Work the old ears off gently. Old rubber gets stiff, and if you snap the plastic pegs on the overflow tube, you&#x27;re replacing the whole flush valve instead of a flapper.</p><p class="why">Turns a $8 fix into a tank-off repair.</p>
+        <details><summary>Sources</summary><ul><li><span class="tier t3">Tier 3</span> YouTube comment on this video (23 likes)</li></ul></details>
+      </aside>
+    </section>
+    <section class="step fit-" id="s5">
+      <div class="step-head">
+        <label class="done"><input type="checkbox" data-step="s5"><span>5</span></label>
+        <h2>Set the chain length on the new flapper </h2>
+        <a class="jump" href="https://www.youtube.com/watch?v=SGdDLHbP-l0&amp;t=98s" target="yt-video" rel="noopener" data-t="98">▶ 1:38</a>
+      </div>
+      <p class="text">Adjust the new flapper&#x27;s chain to match the old one. The creator shortened his a little because the old one had slack, and noticed a stronger flush afterward.</p><p class="quote">“i noticed a little bit of slack in it so i&#x27;m going to make it a little bit shorter”</p>
+      <aside class="ann spec">
+        <div class="ann-head">
+          <span class="badge">Spec</span>
+          <span class="conf high">high confidence</span>
+          <span class="trig">Raised in comments (2 commenters, 76 likes)</span>
+        </div>
+        <p>The Korky Ultra has a numbered red dial on its underside that the video skips. Higher numbers make the flapper stay open longer (bigger flush). If you have to hold the handle down, turn it up. If the toilet double-flushes or wastes water, turn it down.</p><p class="why">Two of the most-liked technical comments on the video are about this dial.</p>
+        <details><summary>Sources</summary><ul><li><span class="tier t1">Tier 1</span> <a href="https://www.korky.com/parts/flapper-seal-replacements/ultra-high-performance-flapper" target="_blank" rel="noopener">Korky Ultra flapper product page</a></li><li><span class="tier t3">Tier 3</span> YouTube comments on this video (64 and 12 likes)</li></ul></details>
+      </aside>
+      <aside class="ann clarification">
+        <div class="ann-head">
+          <span class="badge">Clarification</span>
+          <span class="conf high">high confidence</span>
+          <span class="trig">Known gotcha</span>
+        </div>
+        <p>Leave only 1 to 2 links of slack (about 1/2 inch). The video&#x27;s stronger flush is real: too much slack gives a weak flush. But a chain pulled tight can hold the flapper off the seat and cause the same leak you&#x27;re fixing.</p><p class="why">The video&#x27;s &quot;shorter is stronger&quot; observation is right, but without a limit people over-tighten.</p>
+        <details><summary>Sources</summary><ul><li><span class="tier t1">Tier 1</span> <a href="https://www.korky.com/toilet-repair-help/how-to-replace-toilet-flapper" target="_blank" rel="noopener">Korky, How to Replace a Toilet Flapper</a> <q>Be sure only to leave one to two chain links in slack.</q></li><li><span class="tier t1">Tier 1</span> <a href="https://www.korky.com/parts/flapper-seal-replacements/ultra-high-performance-flapper" target="_blank" rel="noopener">Korky Ultra flapper product page</a></li></ul></details>
+      </aside>
+    </section>
+    <section class="step fit-" id="s6">
+      <div class="step-head">
+        <label class="done"><input type="checkbox" data-step="s6"><span>6</span></label>
+        <h2>Install the new flapper </h2>
+        <a class="jump" href="https://www.youtube.com/watch?v=SGdDLHbP-l0&amp;t=151s" target="yt-video" rel="noopener" data-t="151">▶ 2:31</a>
+      </div>
+      <p class="text">Hook the new flapper&#x27;s rubber ears over the pegs on the overflow tube, the same way the old one came off. Then clip the chain back onto the flush lever.</p><p class="quote">“putting the rubber arms around these uh brackets that are on the fill tube”</p>
+      <aside class="ann pro_tip">
+        <div class="ann-head">
+          <span class="badge">Pro tip</span>
+          <span class="conf high">high confidence</span>
+          <span class="trig">From product docs</span>
+        </div>
+        <p>Clip the chain to the lever hole that sits most directly above the flapper, so it lifts straight up and drops straight down.</p><p class="why">An angled pull can drop the flapper off-center and cause a slow leak.</p>
+        <details><summary>Sources</summary><ul><li><span class="tier t1">Tier 1</span> <a href="https://www.korky.com/parts/flapper-seal-replacements/ultra-high-performance-flapper" target="_blank" rel="noopener">Korky Ultra flapper product page</a></li></ul></details>
+      </aside>
+    </section>
+    <section class="step fit-" id="s7">
+      <div class="step-head">
+        <label class="done"><input type="checkbox" data-step="s7"><span>7</span></label>
+        <h2>Refill and test </h2>
+        <a class="jump" href="https://www.youtube.com/watch?v=SGdDLHbP-l0&amp;t=192s" target="yt-video" rel="noopener" data-t="192">▶ 3:12</a>
+      </div>
+      <p class="text">Turn the water back on and let the tank fill. Watch for leaks, then flush to check it works. If you hear the toilet run again later, the problem isn&#x27;t solved.</p><p class="quote">“now we turn the water back on and watch the tank fill”</p>
+      <aside class="ann check">
+        <div class="ann-head">
+          <span class="badge">Check</span>
+          <span class="conf high">high confidence</span>
+          <span class="trig">Missing from video</span>
+        </div>
+        <p>Repeat the dye test from step 3. A clean bowl after 10 minutes confirms the seal; looking at the flapper won&#x27;t tell you.</p>
+        <details><summary>Sources</summary><ul><li><span class="tier t2">Tier 2</span> <a href="https://www.hendersonvillenc.gov/sites/default/files/uploads/departments/water/Educational-Campaigns/read-this-before-you-flip-your-flapper.pdf" target="_blank" rel="noopener">City of Hendersonville water dept.</a></li></ul></details>
+      </aside>
+      <aside class="ann pro_tip">
+        <div class="ann-head">
+          <span class="badge">Pro tip</span>
+          <span class="conf high">high confidence</span>
+          <span class="trig">From product docs</span>
+        </div>
+        <p>Skip in-tank cleaning tablets. They break down flapper rubber and are a common reason flappers fail early.</p>
+        <details><summary>Sources</summary><ul><li><span class="tier t1">Tier 1</span> <a href="https://www.korky.com/toilet-repair-help/how-to-replace-toilet-flapper" target="_blank" rel="noopener">Korky, How to Replace a Toilet Flapper</a> <q>in-tank cleaning tablets can cause the rubber flapper to deteriorate</q></li></ul></details>
+      </aside>
+    </section>
+</main>
+<footer>
+  Steps follow the video. Notes underneath are additions, each with its trigger and sources.
+  Tier 1 = manufacturer or code docs, Tier 2 = trade or utility sources, Tier 3 = general web or comment consensus.
+  8 notes from 3 of 6 allowed searches and 40 comments.
+  Captured 2026-12-20.
+  <p class="fb">Something wrong or missing? <a href="https://github.com/andyschaefers-wq/diy-video-guides/issues/new?title=Guide+feedback%3A+Replace+a+toilet+flapper+to+stop+a+running+toilet+%28SGdDLHbP-l0%29&amp;body=Video%3A+https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DSGdDLHbP-l0%0AWhich+step+%28number+or+title%29%3A%0AWhat%27s+wrong+or+missing%3A%0AYour+setup+%28brand%2C+model%2C+size...%29%3A%0A" target="_blank" rel="noopener">Tell us which step</a>.</p>
+</footer>
+<script>var VIDEO_ID="SGdDLHbP-l0";
+// YouTube embeds need an HTTP Referer (error 153 without one). A page opened
+// from file:// has no origin, so there the buttons open youtube.com instead.
+var player=null, embedOK=false;
+var hosted=/^https?:$/.test(location.protocol);
+function fallback(msg){
+  embedOK=false;
+  var p=document.querySelector('.player'); p.classList.add('off');
+  p.querySelector('.wrap').innerHTML='';
+  var d=document.createElement('div'); d.textContent=msg+' The ▶ buttons open the video on YouTube at the right time.';
+  p.querySelector('.wrap').appendChild(d);
+}
+if(hosted){
+  var tag=document.createElement('script'); tag.src='https://www.youtube.com/iframe_api';
+  tag.onerror=function(){fallback('The YouTube player could not load.');};
+  document.head.appendChild(tag);
+} else {
+  fallback('Video player is off because this page was opened as a local file.');
+}
+function onYouTubeIframeAPIReady(){
+  player=new YT.Player('yt',{videoId:VIDEO_ID,host:'https://www.youtube.com',
+    playerVars:{rel:0,playsinline:1,origin:location.origin},
+    events:{onReady:function(){embedOK=true;},
+            onError:function(e){if(!embedOK||e.data>=100){fallback('This video cannot play here (YouTube error '+e.data+').');}}}});
+}
+document.querySelectorAll('.jump').forEach(function(b){b.addEventListener('click',function(ev){
+  if(embedOK&&player&&player.seekTo){ev.preventDefault();player.seekTo(+b.dataset.t,true);player.playVideo();
+    document.querySelector('.player').scrollIntoView({block:'nearest'});}
+});});
+var pb=document.querySelector('.proceed');
+if(pb){var PK='diyguide-proceed-'+VIDEO_ID;var g=document.getElementById('gate');
+  try{if(localStorage.getItem(PK))g.classList.add('dismissed');}catch(e){}
+  pb.addEventListener('click',function(){g.classList.add('dismissed');try{localStorage.setItem(PK,'1');}catch(e){}});}
+var KEY='diyguide-'+VIDEO_ID;var saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||'{}');}catch(e){}
+document.querySelectorAll('.done input').forEach(function(c){c.checked=!!saved[c.dataset.step];
+  c.addEventListener('change',function(){saved[c.dataset.step]=c.checked;try{localStorage.setItem(KEY,JSON.stringify(saved));}catch(e){}});});
+</script>
+</body></html>

@@ -1,0 +1,356 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://otheruncle.com/schemas/diy-guide/overlay-v0.4.json",
+  "title": "Reader fit overlay (draft v0.4)",
+  "description": "One reader's setup applied to one base guide. Produced by AI at the front end: intake, then the cheap fit gate, then (only for the video the reader goes with) per-step fit research.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "guide_video_id",
+    "intake",
+    "target",
+    "gate"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.4"
+    },
+    "guide_video_id": {
+      "type": "string",
+      "description": "youtube_id of the base guide this overlay applies to."
+    },
+    "intake": {
+      "type": "object",
+      "required": [
+        "kind",
+        "prompt_shown",
+        "required_params",
+        "provided",
+        "complete"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "description": "Key into x-intake.templates."
+        },
+        "prompt_shown": {
+          "type": "string",
+          "description": "The exact intake wording the reader saw (x-intake.prompt)."
+        },
+        "required_params": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "provided": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Required params the reader actually answered ('don't know' counts as answered)."
+        },
+        "missing": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "complete": {
+          "type": "boolean",
+          "description": "All required params answered. If false the gate must return need_info, not redirect: a partial list would steer the candidate search wrong."
+        },
+        "reader_confirmed_full_setup": {
+          "type": "boolean",
+          "description": "Reader ticked 'this describes my whole setup, including what matches the video'."
+        },
+        "hidden_asked": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "hidden_params from the guide that were asked. Intake questions = template required fields + the guide's hidden_params."
+        },
+        "unresolved_hidden": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Blocking hidden params answered 'don't know'. Non-empty forces need_info."
+        }
+      }
+    },
+    "target": {
+      "description": "The reader's own project, using the same keys as subject.params. Omit for a generic page.",
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string",
+          "description": "e.g. 'Andy's 2021 Tacoma'"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "https://otheruncle.com/schemas/diy-guide/v0.4.json#/$defs/param"
+          }
+        },
+        "differences": {
+          "type": "array",
+          "description": "Parameters where target differs from subject, and what research found about the difference as a whole.",
+          "items": {
+            "type": "object",
+            "required": [
+              "param",
+              "video_value",
+              "target_value",
+              "impact"
+            ],
+            "properties": {
+              "param": {
+                "type": "string"
+              },
+              "video_value": {
+                "type": "string"
+              },
+              "target_value": {
+                "type": "string"
+              },
+              "impact": {
+                "enum": [
+                  "none",
+                  "some_steps",
+                  "major",
+                  "guide_not_applicable"
+                ]
+              },
+              "summary": {
+                "type": "string"
+              },
+              "sources": {
+                "type": "array",
+                "items": {
+                  "$ref": "https://otheruncle.com/schemas/diy-guide/v0.4.json#/$defs/source"
+                }
+              },
+              "hard_stop": {
+                "type": "boolean",
+                "description": "This difference alone makes the video the wrong one (different engine, different valve type, unsafe step)."
+              }
+            }
+          }
+        }
+      }
+    },
+    "gate": {
+      "type": "object",
+      "required": [
+        "outcome",
+        "score"
+      ],
+      "properties": {
+        "outcome": {
+          "enum": [
+            "go",
+            "warn",
+            "redirect",
+            "need_info"
+          ],
+          "description": "need_info: required params missing or a blocking hidden param is 'don't know'. redirect: any hard stop, or score < 0.5. warn: 0.5 to < 0.8. go: 0.8 and up."
+        },
+        "score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Weighted share of steps that carry over: sum(weight x credit) / sum(weight). Credit: same 1, modified 0.5, unknown 0.5, skip 0 (the step does not carry over), extra_step 0 (adds its weight)."
+        },
+        "hard_stops": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Param keys from target.differences with hard_stop true."
+        },
+        "message": {
+          "type": "string",
+          "description": "One or two sentences shown at the top of the page."
+        },
+        "stage": {
+          "enum": [
+            "prescreen",
+            "researched"
+          ],
+          "description": "prescreen = fits judged from transcript + params, no searches. researched = after per-difference research."
+        },
+        "candidates": {
+          "type": "array",
+          "maxItems": 2,
+          "description": "Better-fitting videos, only for redirect. Pre-screened from title, description and chapters only; full research happens for the one the reader picks.",
+          "items": {
+            "type": "object",
+            "required": [
+              "youtube_id",
+              "title",
+              "est_score",
+              "reason"
+            ],
+            "properties": {
+              "youtube_id": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "channel": {
+                "type": "string"
+              },
+              "duration_s": {
+                "type": "integer"
+              },
+              "views": {
+                "type": "integer"
+              },
+              "est_score": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "reason": {
+                "type": "string",
+                "description": "Main reason it fits better, in one sentence."
+              },
+              "screened_from": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "title",
+                    "description",
+                    "chapters",
+                    "transcript"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "proceed_anyway": {
+          "type": "boolean",
+          "description": "Reader chose to continue best-effort with this video after a redirect."
+        }
+      }
+    },
+    "step_fit": {
+      "type": "object",
+      "description": "Keyed by step id from the base guide.",
+      "additionalProperties": {
+        "description": "How this step applies to the target. Required when target is present.",
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "enum": [
+              "same",
+              "modified",
+              "skip",
+              "extra_step",
+              "unknown"
+            ],
+            "description": "same = do it as shown. modified = do it differently (see changes). skip = not needed for target. extra_step = step exists only for target (start_s points at the closest video moment). unknown = a difference might matter but wasn't confirmed."
+          },
+          "because": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "subject param keys that cause the change"
+          },
+          "changes": {
+            "type": "string",
+            "description": "What to do instead. Written as an instruction."
+          },
+          "confidence": {
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ]
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "https://otheruncle.com/schemas/diy-guide/v0.4.json#/$defs/source"
+            }
+          }
+        }
+      }
+    }
+  },
+  "x-intake": {
+    "prompt": "Describe your whole setup, not just the parts that differ from the video. We use every detail twice: to check whether this video fits your project, and, if it doesn't, to search for one that does. A detail that matches the video still matters, because it tells us what a better video must also match. Fill in every field you can. If you don't know a value, choose \"don't know\" rather than skipping it.",
+    "confirm_checkbox": "This describes my whole setup, including the parts that match the video.",
+    "templates": {
+      "toilet": {
+        "required": [
+          "toilet.brand",
+          "toilet.model",
+          "toilet.flush_valve_type",
+          "toilet.flush_valve_size",
+          "problem.symptom"
+        ],
+        "recommended": [
+          "toilet.gallons_per_flush",
+          "toilet.age_years",
+          "toilet.flush_type",
+          "toilet.water"
+        ],
+        "fields": {
+          "toilet.brand": "Brand (on the tank or inside the lid)",
+          "toilet.model": "Model or number stamped inside the tank",
+          "toilet.flush_valve_type": "What lifts to flush: rubber flapper, tall canister/tower, or not sure",
+          "toilet.flush_valve_size": "Drain opening under the flapper: 2 in, 3 in, or not sure",
+          "toilet.gallons_per_flush": "GPF / LPF printed behind the seat",
+          "toilet.age_years": "Roughly how old",
+          "toilet.flush_type": "Gravity tank, pressure-assist, or dual-flush buttons",
+          "toilet.water": "City water, well water, hard water",
+          "problem.symptom": "What it's doing (runs every few hours, runs constantly, weak flush...)"
+        }
+      },
+      "vehicle": {
+        "required": [
+          "vehicle.year",
+          "vehicle.make",
+          "vehicle.model",
+          "vehicle.trim",
+          "vehicle.engine",
+          "vehicle.drivetrain",
+          "vehicle.transmission",
+          "problem.symptom"
+        ],
+        "recommended": [
+          "vehicle.mileage",
+          "vehicle.vin_last8",
+          "vehicle.market",
+          "vehicle.mods",
+          "tools.available"
+        ],
+        "fields": {
+          "vehicle.year": "Model year",
+          "vehicle.make": "Make",
+          "vehicle.model": "Model",
+          "vehicle.trim": "Trim / package",
+          "vehicle.engine": "Engine (size, cylinders, turbo, hybrid)",
+          "vehicle.drivetrain": "2WD / 4WD / AWD",
+          "vehicle.transmission": "Automatic, manual, CVT",
+          "vehicle.mileage": "Mileage",
+          "vehicle.vin_last8": "Last 8 of VIN (pins exact build)",
+          "vehicle.market": "Country sold in",
+          "vehicle.mods": "Lift, aftermarket parts, anything non-stock",
+          "tools.available": "Lift, jack stands, torque wrench...",
+          "problem.symptom": "What you're fixing and why"
+        }
+      }
+    },
+    "hidden_param_intro": "Before we check this video against your project: these are details that often differ from the video and that most people don't think to check. If you're not sure, choose \"don't know\" and we'll show you how to find out."
+  }
+}
