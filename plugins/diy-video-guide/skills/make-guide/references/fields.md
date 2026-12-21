@@ -26,11 +26,11 @@ Shared shapes:
 
 ```
 param:        value* (str|num|bool), label, from (video_said|video_shown|description|inferred|reader)
-item:         name*, spec, from ("video" or an annotation id)
+item:         name*, spec, from ("video", "video_shown", "description" or an annotation id)
 source:       tier* (1|2|3), label*, url, quote (under 25 words)
 annotation:   id* (a1..), type* (safety|correction|spec|check|clarification|pro_tip|disputed),
               claim*, why_it_matters, confidence* (high|medium|low), overrides_video (bool),
-              trigger*: {kind* (comments|missing_spec|safety_check|known_gotcha|product_docs),
+              trigger*: {kind* (comments|missing_spec|safety_check|known_gotcha|product_docs|audio_transcript),
                          comment_threads, comment_likes, creator_replied, note},
               sources*: [source], applies_to: {"<param>": "<value>"}
 hidden_param: param*, label*, question*, options: [str], video_value, how_to_check*,

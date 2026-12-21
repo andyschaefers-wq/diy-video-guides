@@ -5,6 +5,7 @@ argument-hint: "<youtube url> [describe your setup]"
 allowed-tools:
   - Bash(python3 "${CLAUDE_SKILL_DIR}/scripts/render.py" *)
   - Bash(python3 "${CLAUDE_SKILL_DIR}/scripts/fetch.py" *)
+  - Bash(python3 "${CLAUDE_SKILL_DIR}/scripts/transcribe.py" check *)
 ---
 
 # Make a DIY guide from a YouTube video
@@ -36,8 +37,11 @@ user names another place.
 
 1. **Get the video data.** Follow [references/fetching.md](references/fetching.md).
    Try, in order: the `fetch.py ytdlp` helper, browser tools if this session has
-   them, then ask the user to paste the transcript. You need the transcript with
-   timestamps. Chapters, description and comments make the guide better but are
+   them, the creator's site when there are no captions, then the local Whisper
+   fallback (`transcribe.py`, only after telling the user there is no
+   transcript, giving the time estimate, saying it uses no Claude tokens and
+   getting a yes), then ask the user to paste the transcript. You need the
+   transcript with timestamps. Chapters, description and comments make the guide better but are
    optional; say what was missing in `review.notes`.
 
 2. **Decide the mode.** If the user described their own setup (or asked "will
@@ -85,6 +89,7 @@ user names another place.
 - Research is bounded: see the budget in method.md, and record every query in `research.queries`.
 - Record what you found but cut in `research.dropped` with a reason, so a reviewer can see it.
 - Hidden parameters must tie to a step or a part, or the renderer drops them.
+- Never run the Whisper transcription (`transcribe.py run`) or install its packages without the user's yes to the time estimate. On a Whisper transcript, a spec heard only in the audio is marked for verification, never presented as confirmed.
 - Source quotes stay under 25 words. Don't paste whole comments or articles into the page.
 
 ## Example

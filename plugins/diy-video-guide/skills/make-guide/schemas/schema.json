@@ -56,7 +56,8 @@
             "youtube_manual",
             "whisper",
             "other"
-          ]
+          ],
+          "description": "whisper = transcribed locally from the audio because no captions existed (transcribe.py). The page labels it and flags specs heard only in the audio."
         },
         "creator_chapters": {
           "type": "boolean",
@@ -278,7 +279,7 @@
           "description": "Size, rating, part number."
         },
         "from": {
-          "description": "'video' if stated in the video, otherwise the id of the annotation that supplied it.",
+          "description": "'video' if said in the video, 'video_shown' if seen on screen, 'description' if in the video description, otherwise the id of the annotation that supplied it. On a whisper transcript, a spec with from 'video' is shown with a verify tag.",
           "type": "string"
         }
       }
@@ -341,7 +342,8 @@
                 "missing_spec",
                 "safety_check",
                 "known_gotcha",
-                "product_docs"
+                "product_docs",
+                "audio_transcript"
               ]
             },
             "comment_threads": {
