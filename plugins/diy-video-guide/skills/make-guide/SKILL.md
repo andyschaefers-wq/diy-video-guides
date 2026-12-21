@@ -11,6 +11,9 @@ allowed-tools:
 
 You turn one YouTube how-to video into two JSON files and render them into a
 single HTML page with the bundled `render.py` (Python 3, standard library only).
+Write the JSON from [references/fields.md](references/fields.md), a one-page
+cheat sheet; open the full schemas only if the renderer complains or you need
+an edge case.
 
 - **Guide** (`guide.json`, schema `${CLAUDE_SKILL_DIR}/schemas/schema.json`): the
   video as steps, plus annotations and hidden parameters. One per video, reusable.
@@ -76,7 +79,7 @@ user names another place.
 ## Hard rules
 
 - Every step needs `start_s` taken from the transcript or chapters, never estimated.
-- Max 3 annotations and 1 pro tip per step. Rank: safety > correction > spec > check > clarification > pro_tip > disputed.
+- Notes per step are capped by video length (`${CLAUDE_SKILL_DIR}/settings.json`: 3 for videos up to 30 minutes, 2 for longer ones by default) and 1 pro tip per step. Rank: safety > correction > spec > check > clarification > pro_tip > disputed.
 - `overrides_video: true` needs one tier-1 source or two agreeing tier-2 sources. Otherwise use type `disputed`.
 - A note backed only by tier-3 sources (comments, general web) is shown as "Commenters suggest". Don't dress it up.
 - Research is bounded: see the budget in method.md, and record every query in `research.queries`.

@@ -9,6 +9,7 @@ Standard library only. The same function (render) can be called from an MCP
 server tool that receives the JSON from Claude.
 """
 import json
+import os
 import sys
 from html import escape
 from urllib.parse import urlencode
@@ -20,8 +21,28 @@ TYPE_LABEL = {
     "safety": "Safety", "correction": "Correction", "spec": "Spec", "check": "Check",
     "clarification": "Clarification", "pro_tip": "Pro tip", "disputed": "Disputed",
 }
-MAX_PER_STEP = 3
-MAX_PRO_TIPS = 1
+SETTINGS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "settings.json")
+
+
+def load_settings():
+    try:
+        with open(SETTINGS_PATH, encoding="utf-8") as f:
+            return json.load(f)
+    except FileNotFoundError:
+        return {}
+
+
+SETTINGS = load_settings()
+MAX_PRO_TIPS = SETTINGS.get("pro_tips_per_step", 1)
+
+
+def max_notes(duration_s):
+    """Notes allowed per step for a video of this length (settings.json notes_per_step)."""
+    for tier in SETTINGS.get("notes_per_step", [{"video_up_to_min": None, "max_notes": 3}]):
+        up_to = tier.get("video_up_to_min")
+        if up_to is None or duration_s <= up_to * 60:
+            return tier["max_notes"]
+    return 3
 
 
 def mmss(s):
@@ -88,6 +109,7 @@ def gate_outcome(guide):
 def check(guide):
     """Enforce the credibility rules. Returns a list of warnings; fixes in place."""
     warnings = []
+    MAX_PER_STEP = max_notes(guide["video"].get("duration_s", 0))
     kept_h = []
     for h in guide.get("hidden_params", []):
         t = h.get("ties_to", {})
@@ -161,7 +183,8 @@ def render_annotation(a):
                 "safety_check": "Safety check", "known_gotcha": "Known gotcha",
                 "product_docs": "From product docs"}[trig["kind"]]
     if trig.get("comment_threads"):
-        trig_txt += f' ({trig["comment_threads"]} commenter{"s" if trig["comment_threads"] > 1 else ""}, {trig.get("comment_likes", 0)} likes)'
+        likes = f', {trig["comment_likes"]} likes' if trig.get("comment_likes") is not None else ""
+        trig_txt += f' ({trig["comment_threads"]} commenter{"s" if trig["comment_threads"] > 1 else ""}{likes})'
     sources = "".join(render_source(s) for s in a["sources"])
     return f'''
       <aside class="ann {a["type"]}{' community' if community else ''}">
@@ -398,7 +421,8 @@ def render_gate(guide):
         for h in unresolved_hidden(guide):
             body += (f'<div class="todo"><b>Check: {escape(h["label"])}</b><p>{escape(h["how_to_check"])}</p>'
                      f'<p class="why">Why: {escape(h["if_wrong"])}</p></div>')
-        body += '<p class="why">Add your answer and we\'ll finish fitting this guide to your toilet.</p>'
+        kind = guide.get("subject", {}).get("kind", "project").replace("_", " ")
+        body += f'<p class="why">Add your answers and we\'ll finish fitting this guide to your {escape(kind)}.</p>'
     cands = ""
     if out == "redirect" and gate.get("candidates"):
         cards = ""
