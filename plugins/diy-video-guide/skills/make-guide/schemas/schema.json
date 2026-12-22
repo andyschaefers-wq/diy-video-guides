@@ -65,6 +65,129 @@
         }
       }
     },
+    "series": {
+      "type": "object",
+      "description": "Set when the video is one part of a multi-video project. The page shows a series bar with links to the other parts, and says plainly which parts could not be found.",
+      "required": [
+        "name",
+        "part",
+        "detected_from",
+        "parts"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Series name, usually the shared title prefix."
+        },
+        "part": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "This video's part number."
+        },
+        "of": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "description": "Total parts if the creator says; null if unknown."
+        },
+        "detected_from": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "enum": [
+              "title",
+              "description",
+              "end_screen",
+              "cards",
+              "playlist",
+              "pinned_comment",
+              "channel_search",
+              "linked_in_description",
+              "creator_site",
+              "transcript"
+            ]
+          },
+          "description": "What showed this is a series."
+        },
+        "parts": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "part",
+              "status"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "part": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1
+              },
+              "youtube_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{11}$"
+              },
+              "title": {
+                "type": "string"
+              },
+              "covers": {
+                "type": "string",
+                "description": "One line on what this part covers, e.g. 'Drawers: build and install'."
+              },
+              "status": {
+                "enum": [
+                  "this_video",
+                  "found",
+                  "not_found"
+                ]
+              },
+              "found_via": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "confidence": {
+                "enum": [
+                  "high",
+                  "medium",
+                  "low"
+                ]
+              },
+              "part_inferred": {
+                "type": "boolean",
+                "description": "Part number guessed (e.g. the only same-series video left for a gap), not stated by the creator."
+              },
+              "duration_s": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "guide_file": {
+                "type": "string",
+                "description": "Relative path to a guide page already made for this part, e.g. ../KVUJ_1OyiY8/guide.html."
+              }
+            }
+          }
+        },
+        "search_url": {
+          "type": "string",
+          "description": "Channel search link the reader can use for missing parts."
+        },
+        "note": {
+          "type": "string",
+          "description": "Anything the reader should know, e.g. 'Doors are mentioned but no door video exists.'"
+        }
+      }
+    },
     "subject": {
       "description": "What the video works on, as named parameters. Keys are free-form but should be reused across guides (vehicle.year, vehicle.engine, toilet.flush_valve_size...).",
       "type": "object",

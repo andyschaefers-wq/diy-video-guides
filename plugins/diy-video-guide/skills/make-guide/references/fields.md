@@ -11,6 +11,11 @@ schema_version*: "0.4"
 video*: youtube_id*, title*, channel*, duration_s*, captured_at* (YYYY-MM-DD),
         views_at_capture, transcript_source (youtube_auto|youtube_manual|whisper|other),
         creator_chapters (bool)
+series: name*, part*, of, detected_from*: [title|description|end_screen|cards|playlist|
+        pinned_comment|channel_search|linked_in_description|creator_site|transcript],
+        parts*: [{part*, status* (this_video|found|not_found), youtube_id, title, covers,
+                  found_via, confidence, part_inferred, duration_s, guide_file}],
+        search_url, note                 # only for multi-part videos, see series.md
 subject*: kind* (vehicle|toilet|...), params*: { "<kind>.<attr>": param }
 hidden_params: [hidden_param]            # 3 to 6, see method.md section 6
 project*: title*, summary*, difficulty (easy|moderate|hard|pro_recommended),

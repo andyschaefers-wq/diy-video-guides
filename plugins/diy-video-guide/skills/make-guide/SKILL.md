@@ -44,22 +44,28 @@ user names another place.
    transcript with timestamps. Chapters, description and comments make the guide better but are
    optional; say what was missing in `review.notes`.
 
-2. **Decide the mode.** If the user described their own setup (or asked "will
+2. **Check for a series.** If the video is one part of a multi-video project
+   ("part 1 of 3", "in the next video..."), follow
+   [references/series.md](references/series.md): find the other parts from the
+   description, end screen, playlist and a channel search, and record them in
+   `series`, including any part you couldn't find.
+
+3. **Decide the mode.** If the user described their own setup (or asked "will
    this work for my ..."), you will also build an overlay. Otherwise build the
    generic guide only, and offer the fit check at the end.
 
-3. **Write the base guide.** Follow [references/method.md](references/method.md):
+4. **Write the base guide.** Follow [references/method.md](references/method.md):
    steps and importance, subject params, tools and parts, the comment scan,
    bounded research with source tiers, annotations and their caps, and hidden
    parameters. Keep `review.status` as `draft`.
 
-4. **Fit check (overlay mode only).** Follow [references/fit-gate.md](references/fit-gate.md):
+5. **Fit check (overlay mode only).** Follow [references/fit-gate.md](references/fit-gate.md):
    full-setup intake including the guide's hidden parameters, then the gate
    (go / warn / redirect / need_info), then per-step fit for the video the
    reader goes with. Ask the intake questions in chat and wait for answers.
    Never guess a reader's value; "don't know" is a valid answer.
 
-5. **Render.**
+6. **Render.**
 
    ```bash
    python3 "${CLAUDE_SKILL_DIR}/scripts/render.py" guide.json guide.html
@@ -71,12 +77,14 @@ user names another place.
    overrides, recomputed gate). Read every warning. Fix the JSON if the warning
    shows a mistake on your side, then render again.
 
-6. **Hand it over.** Tell the user where the HTML is and give a short summary:
+7. **Hand it over.** Tell the user where the HTML is and give a short summary:
    number of steps, the top "Check before you start" items, notes added and
    searches used, and the gate outcome if there was one. Mention that the
    embedded player only works when the page is served over http (for example
    `python3 -m http.server` in that folder, then open `http://localhost:8000/guide.html`);
    opened as a file, the ▶ buttons fall back to opening YouTube at that time.
+   If the video is part of a series, say which other parts you found and
+   which you couldn't, and offer to make guides for them.
    Point out the page's "Tell us which step" link, which opens a GitHub issue
    for feedback on the method.
 
@@ -90,6 +98,7 @@ user names another place.
 - Record what you found but cut in `research.dropped` with a reason, so a reviewer can see it.
 - Hidden parameters must tie to a step or a part, or the renderer drops them.
 - Never run the Whisper transcription (`transcribe.py run`) or install its packages without the user's yes to the time estimate. On a Whisper transcript, a spec heard only in the audio is marked for verification, never presented as confirmed.
+- A video that is one part of a series is never presented as the whole project. Every part the creator mentions appears in `series.parts`, marked `not_found` if you couldn't find it.
 - Source quotes stay under 25 words. Don't paste whole comments or articles into the page.
 
 ## Example

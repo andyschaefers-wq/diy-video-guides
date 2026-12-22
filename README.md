@@ -15,6 +15,9 @@ What you get is one HTML page with:
 - **"Check before you start"**: the details that often differ from the video
   and that most people don't think to check (like the flapper size), with how
   to check each one and what goes wrong if you don't.
+- **Series links** when the video is one part of a multi-video project: the
+  other parts, found from the description, end screen, playlist or a channel
+  search, and a clear flag for any part that couldn't be found.
 - **An optional fit check** against your own setup. It says go, warn, "need
   more info", or "this is the wrong video", and in that last case suggests up
   to two videos that fit better.
@@ -131,6 +134,8 @@ Change a number there and the next guide uses it; no code changes needed.
 | `whisper.model_cpu`, `model_gpu` | small.en, large-v3-turbo | Whisper model used without and with an NVIDIA GPU. |
 | `whisper.speed_cpu`, `speed_gpu` | 2.5 to 8, 10 to 40 | Range of "minutes of video per minute of work" used for the time estimate until your own speed is measured. |
 | `whisper.low_confidence_logprob` | -1.0 | Segments Whisper is less sure of than this are marked `(?)` in the transcript and not used for quotes. |
+| `series.search_results` | 20 | Videos read from the creator's channel search when looking for the other parts of a series (yt-dlp route). |
+| `series.max_detail_checks` | 6 | Candidate videos whose description is read to confirm "part 2 of 3". |
 
 Every comment fetched is still saved in `comments_all.json` next to the guide,
 so nothing is lost by filtering. If you change a default, please say why in the
