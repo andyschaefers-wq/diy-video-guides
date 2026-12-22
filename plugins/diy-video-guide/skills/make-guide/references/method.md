@@ -96,6 +96,27 @@ At most the per-step cap in `settings.json` (`notes_per_step`, which depends on 
 in `research.dropped` with reason `over_cap`. Drop low-impact trivia
 (`low_impact`) rather than filling the cap.
 
+### Whisper transcripts: verify what was only heard
+
+When `video.transcript_source` is `whisper` (the audio was transcribed locally
+because the video has no captions), speech recognition may have misheard
+numbers and part names. Treat a spec heard only in the audio as unconfirmed:
+
+- Cross-check every size, torque, part number and setting against the
+  description, the creator's site and what the video shows. When something
+  else confirms it, set the param's `from` to `description` or `video_shown`
+  (items too), and the page shows it plainly.
+- When nothing confirms it, leave `from` as `video_said` / `video` and the page
+  marks it **verify**. For a number in a step's text, add a `check`
+  annotation with `trigger.kind: "audio_transcript"` saying what was heard and
+  how to confirm it (on the part, the packaging, the manual), with the
+  transcript as a tier-3 source (label like "Whisper transcript at 4:12").
+  The renderer warns about steps with numbers but no such note.
+- Segments marked `(?)` in `transcript.txt` were low confidence. Don't quote
+  them as `transcript_quote`, and don't base a step's specifics on them alone.
+- These checks count toward the per-step note cap. If the cap is tight, a
+  verify check on a critical number outranks a pro tip or clarification.
+
 ## 6. Hidden parameters ("Check before you start")
 
 These are the things that vary between setups, change what the reader buys or
@@ -125,4 +146,5 @@ The page shows the top 3 by cost x how common and collapses the rest. Aim for
 - `research.comments_scanned`, `dropped` (claim + reason) and, for overlays,
   `fit_searches_used`.
 - `review.status: "draft"` and a `notes` line saying how the data was
-  gathered and what was missing (for example, "No comments available; transcript pasted by user").
+  gathered and what was missing (for example, "No comments available; transcript pasted by user"
+  or "No captions; transcript auto-transcribed from audio with Whisper small.en").

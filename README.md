@@ -48,6 +48,44 @@ With it, Claude pulls the transcript, chapters and top comments by itself.
 Without it, Claude uses browser tools if you have them, or asks you to paste
 the transcript from YouTube's "Show transcript" panel.
 
+### Optional: Whisper, for videos with no transcript
+
+Some videos have no captions at all. For those, the plugin can transcribe the
+audio on your own computer with [faster-whisper](https://github.com/SYSTRAN/faster-whisper),
+an open-source speech recognizer. It's the last automatic step, after YouTube
+captions, the creator's website and the browser transcript panel, and before
+asking you to paste something.
+
+```bash
+pip install yt-dlp faster-whisper
+```
+
+That's all it needs (no ffmpeg). The first run also downloads a speech model
+once: about 0.5 GB on a normal CPU, or 1.6 GB for a faster, more accurate one
+when you have an NVIDIA GPU with CUDA set up. Apple Silicon Macs use the CPU.
+
+How it behaves:
+
+- **It always asks first.** Claude tells you the video has no transcript,
+  estimates how long transcribing will take from the video's length and
+  whether you have a GPU, and waits for your OK. A guide from a captioned
+  video takes a few minutes; Whisper can add several more (roughly 3 to 9
+  minutes for a 20-minute video on a laptop CPU, a minute or two with a GPU).
+  After your first run, the estimate uses your computer's measured speed.
+- **It uses no Claude tokens.** Transcribing runs locally; Claude just waits.
+- **Audio only.** It downloads the audio track, never the video, and deletes
+  it afterwards.
+- **It's primed with the video's own words.** Terms from the title, chapters
+  and description (brand names, part numbers, sizes) are given to Whisper so
+  it spells them right more often.
+- **The page says so.** A guide built this way is labeled "auto-transcribed
+  from audio", and any spec heard only in the audio (not confirmed by the
+  description or what the video shows) is marked **verify**, with a note on
+  how to check it.
+
+You can run the estimate yourself: `python3 plugins/diy-video-guide/skills/make-guide/scripts/transcribe.py check <folder> --duration <seconds>`.
+The models and speed assumptions are in `settings.json` under `whisper`.
+
 ## Use
 
 Ask in plain words, or call the skill directly:
@@ -93,6 +131,9 @@ Change a number there and the next guide uses it; no code changes needed.
 | `comments.max_chars` | 400 | Long comments are cut to this length. |
 | `notes_per_step` | 3 up to 30 min, then 2 | Notes allowed on each step, by video length. Add rows to make more tiers; `null` means "any length". |
 | `pro_tips_per_step` | 1 | Pro tips allowed on each step. |
+| `whisper.model_cpu`, `model_gpu` | small.en, large-v3-turbo | Whisper model used without and with an NVIDIA GPU. |
+| `whisper.speed_cpu`, `speed_gpu` | 2.5 to 8, 10 to 40 | Range of "minutes of video per minute of work" used for the time estimate until your own speed is measured. |
+| `whisper.low_confidence_logprob` | -1.0 | Segments Whisper is less sure of than this are marked `(?)` in the transcript and not used for quotes. |
 | `series.search_results` | 20 | Videos read from the creator's channel search when looking for the other parts of a series (yt-dlp route). |
 | `series.max_detail_checks` | 6 | Candidate videos whose description is read to confirm "part 2 of 3". |
 
@@ -134,6 +175,7 @@ plugins/diy-video-guide/
     schemas/overlay.schema.json     one reader's setup and fit check (v0.4)
     scripts/render.py               JSON to HTML, standard library only
     scripts/fetch.py                yt-dlp or pasted transcript to a common format
+    scripts/transcribe.py           optional local Whisper transcript when no captions exist
     examples/toilet-flapper/        sample guide, overlays and rendered pages
 ```
 

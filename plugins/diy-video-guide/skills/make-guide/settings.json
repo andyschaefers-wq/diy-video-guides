@@ -21,6 +21,17 @@
     {"video_up_to_min": null, "max_notes": 2}
   ],
   "pro_tips_per_step": 1,
+  "whisper": {
+    "model_cpu": "small.en",
+    "compute_cpu": "int8",
+    "model_gpu": "large-v3-turbo",
+    "compute_gpu": "float16",
+    "speed_cpu": [2.5, 8],
+    "speed_gpu": [10, 40],
+    "model_download_mb": {"small.en": 480, "medium.en": 1500, "large-v3-turbo": 1600},
+    "low_confidence_logprob": -1.0,
+    "prompt_max_chars": 600
+  },
   "series": {
     "_about": "Series lookup in fetch.py ytdlp. Doesn't count against the research search budget.",
     "search_results": 20,

@@ -147,7 +147,7 @@ def chunk(segments, span=15):
             cur, start = [], None
         if start is None:
             start = seg["t"]
-        cur.append(seg["text"])
+        cur.append(seg["text"] + (" (?)" if seg.get("low_conf") else ""))
         if seg["text"].rstrip().endswith((".", "?", "!")) and seg["t"] - start >= span / 2:
             out.append((start, " ".join(cur)))
             cur, start = [], None
@@ -168,7 +168,8 @@ def write(out_dir, bundle):
           f"{len(bundle['chapters'])} chapters, {len(bundle['comments'])} of "
           f"{bundle.get('comments_scanned', len(bundle['comments']))} comments kept")
     if not n:
-        print("warning: no transcript found. Ask the reader to paste it (see fetching.md).", file=sys.stderr)
+        print("warning: no transcript found. Follow 'When the video has no captions' in fetching.md "
+              "(creator's site, then the Whisper fallback: transcribe.py check).", file=sys.stderr)
 
 
 # ---------- series detection ----------

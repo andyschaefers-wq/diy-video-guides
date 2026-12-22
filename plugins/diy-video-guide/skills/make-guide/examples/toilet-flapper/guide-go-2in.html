@@ -13,6 +13,8 @@ main{max-width:860px;margin:auto;padding:12px 20px 60px}
 .kit{display:flex;gap:32px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 20px;margin-bottom:20px}
 .kit h3{font-size:.95rem;margin:.8em 0 .3em}.kit ul{margin:0 0 .8em;padding-left:18px}.itemspec{color:var(--mute)}
 .added{font-size:.7rem;background:#e0f2fe;color:#075985;padding:1px 6px;border-radius:99px}
+.verify{font-size:.7rem;font-weight:700;background:#fef3c7;color:#92400e;padding:1px 6px;border-radius:99px;text-transform:uppercase;letter-spacing:.03em}
+.whisper{background:#fffbeb;border:1px solid #fcd34d;padding:8px 12px;border-radius:8px;margin:12px 0;font-size:.9rem}
 .step{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin:14px 0}
 .step-head{display:flex;align-items:center;gap:12px}.step h2{font-size:1.15rem;margin:0;flex:1}
 .done input{display:none}.done span{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;border:2px solid var(--ink);font-weight:700;cursor:pointer}
@@ -70,6 +72,13 @@ footer .fb{margin-top:10px;font-size:.95rem}
 .hs.differs{background:#ffedd5;color:#9a3412}.hs.unknown{background:#dbeafe;color:#1e40af}.hs.vid{background:#f1f5f9;color:#475569}
 .more summary{cursor:pointer;color:#6d28d9;font-size:.9rem}
 .todo{background:#fff;border:1px solid #bfdbfe;border-radius:8px;padding:6px 12px;margin:8px 0}.todo p{margin:.2em 0}
+.series{background:#fff;border:2px solid #0369a1;border-radius:12px;padding:6px 20px 12px;margin-bottom:20px}
+.series h3{margin:.6em 0 .1em;color:#0369a1}.series-sum{margin:.2em 0 .4em;color:var(--mute);font-size:.9rem}
+.series ol{list-style:none;padding:0;margin:.4em 0}.series li{padding:4px 0;border-top:1px solid var(--line)}
+.series li.here{color:var(--mute)}.series li.missing{color:#b91c1c}.series .covers{color:var(--mute);font-size:.88rem}
+.series .covers::before{content:"· "}.series .guess{font-size:.7rem;background:#fef9c3;color:#854d0e;padding:1px 6px;border-radius:99px}
+.series-warn{color:#b91c1c;font-size:.9rem;margin:.4em 0}.series-note{font-size:.9rem;margin:.4em 0}
+.series-end{border-style:dashed}.series-end p{margin:.5em 0}
 @media print{.player,.jump{display:none}.step{break-inside:avoid}}
 </style></head>
 <body>
@@ -81,6 +90,7 @@ footer .fb{margin-top:10px;font-size:.95rem}
 <div class="player"><div class="wrap"><div id="yt"></div></div></div>
 <main>
   <p>A worn rubber flapper lets water seep from the tank into the bowl, so the tank keeps refilling. Swapping it is a no-tool job that takes about 15 minutes.</p>
+  
   
   <div class="gate go" id="gate">
     <div class="gate-head"><b>Good match</b><span class="gscore">100% fit</span></div>
@@ -252,12 +262,13 @@ footer .fb{margin-top:10px;font-size:.95rem}
         <details><summary>Sources</summary><ul><li><span class="tier t1">Tier 1</span> <a href="https://www.korky.com/toilet-repair-help/how-to-replace-toilet-flapper" target="_blank" rel="noopener">Korky, How to Replace a Toilet Flapper</a> <q>in-tank cleaning tablets can cause the rubber flapper to deteriorate</q></li></ul></details>
       </aside>
     </section>
+  
 </main>
 <footer>
   Steps follow the video. Notes underneath are additions, each with its trigger and sources.
   Tier 1 = manufacturer or code docs, Tier 2 = trade or utility sources, Tier 3 = general web or comment consensus.
   8 notes from 3 of 6 allowed searches and 40 comments.
-  Captured 2026-12-20.
+  Captured 2026-12-20. Transcript: YouTube's auto-captions.
   <p class="fb">Something wrong or missing? <a href="https://github.com/andyschaefers-wq/diy-video-guides/issues/new?title=Guide+feedback%3A+Replace+a+toilet+flapper+to+stop+a+running+toilet+%28SGdDLHbP-l0%29&amp;body=Video%3A+https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DSGdDLHbP-l0%0AWhich+step+%28number+or+title%29%3A%0AWhat%27s+wrong+or+missing%3A%0AYour+setup+%28brand%2C+model%2C+size...%29%3A%0A" target="_blank" rel="noopener">Tell us which step</a>.</p>
 </footer>
 <script>var VIDEO_ID="SGdDLHbP-l0";

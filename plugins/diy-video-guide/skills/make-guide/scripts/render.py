@@ -10,6 +10,7 @@ server tool that receives the JSON from Claude.
 """
 import json
 import os
+import re
 import sys
 from html import escape
 from urllib.parse import urlencode
@@ -120,7 +121,12 @@ def check(guide):
     kept_h.sort(key=lambda h: -h["cost_of_mistake"] * h["how_common"])
     guide["hidden_params"] = kept_h
     target = {k: str(v["value"]) for k, v in guide.get("target", {}).get("params", {}).items()}
+    whisper = guide["video"].get("transcript_source") == "whisper"
     for step in guide["steps"]:
+        if whisper and re.search(r"\d", step.get("text", "")) and not any(
+                a.get("trigger", {}).get("kind") == "audio_transcript" for a in step.get("annotations", [])):
+            warnings.append(f"{step['id']}: has numbers from a Whisper transcript but no audio_transcript check note; "
+                            "add one unless the description or the picture confirms them.")
         anns = step.get("annotations", [])
         if target:
             keep = []
@@ -258,7 +264,8 @@ def render_annotation(a):
     trig = a["trigger"]
     trig_txt = {"comments": "Raised in comments", "missing_spec": "Missing from video",
                 "safety_check": "Safety check", "known_gotcha": "Known gotcha",
-                "product_docs": "From product docs"}[trig["kind"]]
+                "product_docs": "From product docs",
+                "audio_transcript": "Heard only in auto-transcribed audio"}[trig["kind"]]
     if trig.get("comment_threads"):
         likes = f', {trig["comment_likes"]} likes' if trig.get("comment_likes") is not None else ""
         trig_txt += f' ({trig["comment_threads"]} commenter{"s" if trig["comment_threads"] > 1 else ""}{likes})'
@@ -316,12 +323,22 @@ def render_step(i, step, vid):
     </section>'''
 
 
-def render_items(title, items):
+FROM_VIDEO = ("video", "video_shown", "description")
+VERIFY_TAG = ' <span class="verify" title="Heard in auto-transcribed audio and not confirmed elsewhere">verify</span>'
+
+
+def heard_only(from_value, whisper):
+    """A spec that only a Whisper transcript backs: the video 'said' it, nothing else confirms it."""
+    return whisper and from_value in ("video", "video_said")
+
+
+def render_items(title, items, whisper=False):
     if not items:
         return ""
     lis = "".join(
         f'<li>{escape(it["name"])}' + (f' <span class="itemspec">{escape(it["spec"])}</span>' if it.get("spec") else "")
-        + ("" if it.get("from", "video") == "video" else ' <span class="added">added</span>') + "</li>"
+        + (VERIFY_TAG if it.get("spec") and heard_only(it.get("from", "video"), whisper) else "")
+        + ("" if it.get("from", "video") in FROM_VIDEO else ' <span class="added">added</span>') + "</li>"
         for it in items)
     return f"<div><h3>{title}</h3><ul>{lis}</ul></div>"
 
@@ -339,6 +356,8 @@ main{max-width:860px;margin:auto;padding:12px 20px 60px}
 .kit{display:flex;gap:32px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 20px;margin-bottom:20px}
 .kit h3{font-size:.95rem;margin:.8em 0 .3em}.kit ul{margin:0 0 .8em;padding-left:18px}.itemspec{color:var(--mute)}
 .added{font-size:.7rem;background:#e0f2fe;color:#075985;padding:1px 6px;border-radius:99px}
+.verify{font-size:.7rem;font-weight:700;background:#fef3c7;color:#92400e;padding:1px 6px;border-radius:99px;text-transform:uppercase;letter-spacing:.03em}
+.whisper{background:#fffbeb;border:1px solid #fcd34d;padding:8px 12px;border-radius:8px;margin:12px 0;font-size:.9rem}
 .step{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin:14px 0}
 .step-head{display:flex;align-items:center;gap:12px}.step h2{font-size:1.15rem;margin:0;flex:1}
 .done input{display:none}.done span{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;border:2px solid var(--ink);font-weight:700;cursor:pointer}
@@ -445,9 +464,14 @@ document.querySelectorAll('.done input').forEach(function(c){c.checked=!!saved[c
 """
 
 
+WHISPER = False  # set per render; params said in a Whisper transcript get a verify tag
+
+
 def pval(p):
     v = escape(str(p["value"]))
-    return v + "?" if p.get("from") == "inferred" else v
+    if p.get("from") == "inferred":
+        return v + "?"
+    return v + VERIFY_TAG if heard_only(p.get("from"), WHISPER) else v
 
 
 def render_setup(guide):
@@ -569,9 +593,15 @@ def render_checks(guide):
   </div>'''
 
 
+TRANSCRIPT_LABEL = {"youtube_manual": "the creator's captions", "youtube_auto": "YouTube's auto-captions",
+                    "whisper": "auto-transcribed from audio", "other": "another source (see notes)"}
+
+
 def render(guide):
+    global WHISPER
     warnings = check(guide)
     v, p, r = guide["video"], guide["project"], guide["research"]
+    WHISPER = v.get("transcript_source") == "whisper"
     steps = "".join(render_step(i + 1, s, v["youtube_id"]) for i, s in enumerate(guide["steps"]))
     draft = ""
     if guide["review"]["status"] != "published":
@@ -582,6 +612,14 @@ def render(guide):
     if p.get("time_estimate_min"):
         meta.append(f'about {p["time_estimate_min"]} min')
     n_ann = sum(len(s["annotations"]) for s in guide["steps"])
+    src = v.get("transcript_source")
+    transcript_note = f" Transcript: {TRANSCRIPT_LABEL[src]}." if src in TRANSCRIPT_LABEL else ""
+    whisper_box = ""
+    if WHISPER:
+        whisper_box = ('<div class="whisper"><b>Auto-transcribed from audio.</b> This video has no captions, so its '
+                       'words were transcribed by Whisper speech recognition. Speech recognition can mishear numbers and '
+                       'part names: specs marked <span class="verify">verify</span> were heard only in the audio, so '
+                       'check them on the part, the packaging or the manual before you rely on them.</div>')
     fb_base = guide["review"].get("feedback_url", FEEDBACK_URL)
     fb_query = urlencode({"title": f'Guide feedback: {p["title"]} ({v["youtube_id"]})',
                           "body": f'Video: https://www.youtube.com/watch?v={v["youtube_id"]}\n'
@@ -596,7 +634,7 @@ def render(guide):
 <header>
   <h1>{escape(p["title"])}</h1>
   <div class="meta">From the video “{escape(v["title"])}” · {" · ".join(meta)}</div>
-  {draft}
+  {draft}{whisper_box}
 </header>
 <div class="player"><div class="wrap"><div id="yt"></div></div></div>
 <main>
@@ -605,7 +643,7 @@ def render(guide):
   {render_gate(guide)}
   {render_checks(guide)}
   {render_setup(guide)}
-  <div class="kit">{render_items("Tools", p.get("tools"))}{render_items("Parts", p.get("parts"))}</div>
+  <div class="kit">{render_items("Tools", p.get("tools"), WHISPER)}{render_items("Parts", p.get("parts"), WHISPER)}</div>
   {steps}
   {render_series(guide, "end")}
 </main>
@@ -613,7 +651,7 @@ def render(guide):
   Steps follow the video. Notes underneath are additions, each with its trigger and sources.
   Tier 1 = manufacturer or code docs, Tier 2 = trade or utility sources, Tier 3 = general web or comment consensus.
   {n_ann} notes from {r["searches_used"]} of {r["search_budget"]} allowed searches and {r.get("comments_scanned", 0)} comments.
-  Captured {escape(v["captured_at"])}.
+  Captured {escape(v["captured_at"])}.{transcript_note}
   {feedback}
 </footer>
 <script>var VIDEO_ID={json.dumps(v["youtube_id"])};{JS}</script>
