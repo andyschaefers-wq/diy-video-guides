@@ -15,6 +15,11 @@ What you get is one HTML page with:
 - **"Check before you start"**: the details that often differ from the video
   and that most people don't think to check (like the flapper size), with how
   to check each one and what goes wrong if you don't.
+- **Jokes and movie clips kept out of the steps.** Claude only reads the
+  transcript, where a movie line or a sarcastic "crank it as tight as it'll go"
+  looks like real advice. Obvious ones are left out and listed at the bottom of
+  the page. Doubtful ones get a note with a button to that moment, so you can
+  watch and judge.
 - **Series links** when the video is one part of a multi-video project: the
   other parts, found from the description, end screen, playlist or a channel
   search, and a clear flag for any part that couldn't be found.
