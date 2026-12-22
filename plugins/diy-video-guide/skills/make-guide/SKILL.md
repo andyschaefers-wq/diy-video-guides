@@ -55,7 +55,7 @@ user names another place.
    generic guide only, and offer the fit check at the end.
 
 4. **Write the base guide.** Follow [references/method.md](references/method.md):
-   steps and importance, subject params, tools and parts, the comment scan,
+   jokes and movie clips in the transcript, steps and importance, subject params, tools and parts, the comment scan,
    bounded research with source tiers, annotations and their caps, and hidden
    parameters. Keep `review.status` as `draft`.
 
@@ -92,6 +92,7 @@ user names another place.
 
 - Every step needs `start_s` taken from the transcript or chapters, never estimated.
 - Notes per step are capped by video length (`${CLAUDE_SKILL_DIR}/settings.json`: 3 for videos up to 30 minutes, 2 for longer ones by default) and 1 pro tip per step. Rank: safety > correction > spec > check > clarification > pro_tip > disputed.
+- A line that may be a joke, sarcasm or a movie clip is never written as a plain instruction. Leave out the obvious ones; flag the doubtful ones with a `possible_joke` check note that links to the moment (method.md section 1).
 - `overrides_video: true` needs one tier-1 source or two agreeing tier-2 sources. Otherwise use type `disputed`.
 - A note backed only by tier-3 sources (comments, general web) is shown as "Commenters suggest". Don't dress it up.
 - Research is bounded: see the budget in method.md, and record every query in `research.queries`.

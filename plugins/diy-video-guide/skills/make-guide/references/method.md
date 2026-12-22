@@ -19,6 +19,53 @@ Output: `guide.json`, matching `schemas/schema.json` (version `0.4`).
   this step is wrong for the reader; `minor` for cosmetic or optional steps;
   otherwise `normal`. These weights drive the fit score (3 / 2 / 1).
 
+### Jokes, sarcasm and movie clips
+
+Creators cut in movie or TV clips and say things they don't mean. A viewer sees
+the switch; the transcript just runs the words together with no speaker names.
+Before you write steps, read the whole transcript once and ask of each
+instruction: **would the creator really want the viewer to do this?**
+
+Signs that a line may not be meant:
+
+- **It breaks the flow.** Topic, tone or vocabulary jumps and then jumps back:
+  names, places or drama that have nothing to do with the job.
+- **It contradicts its surroundings.** The creator then says or does the
+  opposite ("don't do that", "just kidding", "okay, seriously", "please
+  don't"), or the line undoes an earlier step.
+- **It's extreme or absurd for the job**: "as tight as it'll go", "who needs
+  safety glasses", "if it doesn't fit, get a bigger hammer".
+- **It's framed as someone else's voice**: "some people will tell you", "my
+  brother-in-law would".
+- **Caption marks** near it: `[Laughter]`, `[Music]`, `[Applause]`, or `>>`
+  (a new speaker). These are hints only: music plays under real steps, and a
+  co-host's instructions are real.
+
+One sign alone is weak, since creators also give real advice in a joking tone.
+Read about 30 seconds either side, then sort the line:
+
+| Verdict | When | What to do |
+| - | - | - |
+| Meant | It fits the job and the steps around it | Use it as usual, in plain words without the joke. |
+| Clearly not meant | It has nothing to do with the job, or the creator plainly takes it back | Leave it out. If it could be mistaken for an instruction, log it in `research.dropped` with reason `joke_or_clip` and `at_s`; the page lists these with a link. Don't log ordinary banter. |
+| Can't tell | Anything else | Don't state it as an instruction in the step's `text`, and don't silently drop it. Add a `check` annotation to the nearest step with `trigger.kind: "possible_joke"` and `trigger.at_s` (the second the line starts). Quote the line, say why it's in doubt, and give the safe reading if you know it. The page adds a button to that moment. |
+
+- **Be strictest where a mistake hurts.** If an odd-sounding line affects
+  safety, tightness or torque, or something that can't be undone, treat it as
+  "can't tell" unless the surrounding steps or another source back it up. A
+  search to settle it counts toward the normal budget.
+- **Wrong dropped is as bad as wrong kept.** A real instruction or warning
+  must not disappear because it was funny. When torn, choose "can't tell".
+- **Sarcasm often carries a real warning.** "Sure, crank it down, what could
+  go wrong" followed by a cracked part means "don't overtighten". Write the
+  warning when the creator makes it plain.
+- Never use a line you set aside or doubt as a `transcript_quote`, or as the
+  only basis for a tool, part, param or hidden parameter.
+- Commenters joke too. A sarcastic comment isn't a research trigger.
+- The source for a `possible_joke` note is the transcript, tier 3, labeled
+  like "Transcript at 4:12". Expect zero to two of these in a typical video;
+  if you have many, you're flagging tone rather than doubt.
+
 ## 2. Subject, project, tools, parts
 
 - `subject.kind`: a short noun (`toilet`, `vehicle`, `water_heater`, `deck`).

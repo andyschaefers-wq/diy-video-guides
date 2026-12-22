@@ -59,6 +59,10 @@ def may_override(sources):
     return 1 in tiers or tiers.count(2) >= 2
 
 
+def from_trigger(a, *kinds):
+    return a.get("trigger", {}).get("kind") in kinds
+
+
 WEIGHT = {"critical": 3, "normal": 2, "minor": 1}
 CREDIT = {"same": 1.0, "modified": 0.5, "unknown": 0.5, "skip": 0.0, "extra_step": 0.0}
 
@@ -145,7 +149,11 @@ def check(guide):
                 warnings.append(f"{a['id']}: overrides_video without a tier-1 or two tier-2 sources; downgraded.")
                 a["overrides_video"] = False
                 a["type"] = "disputed"
-        anns.sort(key=lambda a: (TYPE_RANK.index(a["type"]), best_tier(a["sources"])))
+            if from_trigger(a, "possible_joke") and a["trigger"].get("at_s") is None:
+                warnings.append(f"{a['id']}: possible_joke without at_s; the reader gets no button to judge the line.")
+        # A doubtful line is kept out of the step text, so its note must not be the one the cap cuts.
+        anns.sort(key=lambda a: (a["type"] != "safety" and not from_trigger(a, "possible_joke"),
+                                 TYPE_RANK.index(a["type"]), best_tier(a["sources"])))
         kept, tips = [], 0
         for a in anns:
             if a["type"] == "pro_tip":
@@ -255,8 +263,15 @@ def render_source(src):
     return f'<li><span class="tier t{src["tier"]}">Tier {src["tier"]}</span> {label}{quote}</li>'
 
 
-def render_annotation(a):
-    community = best_tier(a["sources"]) == 3
+def jump_link(vid, t):
+    t = int(t)
+    return (f'<a class="jump small" href="{watch_url(vid, t)}" target="yt-video" rel="noopener" '
+            f'data-t="{t}">▶ {mmss(t)}</a>')
+
+
+def render_annotation(a, vid):
+    # Notes about the transcript itself are tier 3 too, but no commenter said them.
+    community = best_tier(a["sources"]) == 3 and not from_trigger(a, "audio_transcript", "possible_joke")
     claim = escape(a["claim"])
     if community:
         claim = "Commenters suggest: " + claim
@@ -265,7 +280,9 @@ def render_annotation(a):
     trig_txt = {"comments": "Raised in comments", "missing_spec": "Missing from video",
                 "safety_check": "Safety check", "known_gotcha": "Known gotcha",
                 "product_docs": "From product docs",
-                "audio_transcript": "Heard only in auto-transcribed audio"}[trig["kind"]]
+                "audio_transcript": "Heard only in auto-transcribed audio",
+                "possible_joke": "May be a joke or a movie clip"}[trig["kind"]]
+    jump = f' {jump_link(vid, trig["at_s"])}' if trig.get("at_s") is not None else ""
     if trig.get("comment_threads"):
         likes = f', {trig["comment_likes"]} likes' if trig.get("comment_likes") is not None else ""
         trig_txt += f' ({trig["comment_threads"]} commenter{"s" if trig["comment_threads"] > 1 else ""}{likes})'
@@ -275,7 +292,7 @@ def render_annotation(a):
         <div class="ann-head">
           <span class="badge">{TYPE_LABEL[a["type"]]}</span>
           <span class="conf {a["confidence"]}">{a["confidence"]} confidence</span>
-          <span class="trig">{escape(trig_txt)}</span>
+          <span class="trig">{escape(trig_txt)}</span>{jump}
         </div>
         <p>{claim}</p>{why}
         <details><summary>Sources</summary><ul>{sources}</ul></details>
@@ -308,7 +325,7 @@ def watch_url(video_id, t):
 
 
 def render_step(i, step, vid):
-    anns = "".join(render_annotation(a) for a in step["annotations"])
+    anns = "".join(render_annotation(a, vid) for a in step["annotations"])
     chip, fitbox = render_fit(step)
     status = step.get("fit", {}).get("status", "")
     quote = f'<p class="quote">“{escape(step["transcript_quote"])}”</p>' if step.get("transcript_quote") else ""
@@ -365,6 +382,7 @@ main{max-width:860px;margin:auto;padding:12px 20px 60px}
 .step:has(.done input:checked) .text{color:var(--mute)}
 .jump{text-decoration:none;white-space:nowrap;border:0;background:var(--accent);color:#fff;font-weight:600;padding:8px 14px;border-radius:99px;cursor:pointer;font-size:.95rem}
 .jump:hover{filter:brightness(1.1)}
+.jump.small{font-size:.78rem;padding:3px 10px}
 .text{margin:.7em 0 .3em}.quote{color:var(--mute);font-style:italic;font-size:.88rem;margin:.2em 0 .6em}
 .ann{border-left:4px solid #94a3b8;background:#f6f7f9;border-radius:0 8px 8px 0;padding:8px 12px;margin:10px 0}
 .ann p{margin:.3em 0}.ann .why{color:var(--mute);font-size:.9rem}
@@ -593,6 +611,18 @@ def render_checks(guide):
   </div>'''
 
 
+def render_set_aside(guide):
+    """Lines left out as jokes or clips, so a reader can catch a wrong call."""
+    lines = [d for d in guide["research"].get("dropped", []) if d.get("reason") == "joke_or_clip"]
+    if not lines:
+        return ""
+    vid = guide["video"]["youtube_id"]
+    lis = "".join(f'<li>{escape(d["claim"])}'
+                  + (f' {jump_link(vid, d["at_s"])}' if d.get("at_s") is not None else "") + "</li>" for d in lines)
+    return (f'<details class="aside"><summary>Left out as jokes or movie clips ({len(lines)})</summary>'
+            f'<ul>{lis}</ul></details>')
+
+
 TRANSCRIPT_LABEL = {"youtube_manual": "the creator's captions", "youtube_auto": "YouTube's auto-captions",
                     "whisper": "auto-transcribed from audio", "other": "another source (see notes)"}
 
@@ -646,6 +676,7 @@ def render(guide):
   <div class="kit">{render_items("Tools", p.get("tools"), WHISPER)}{render_items("Parts", p.get("parts"), WHISPER)}</div>
   {steps}
   {render_series(guide, "end")}
+  {render_set_aside(guide)}
 </main>
 <footer>
   Steps follow the video. Notes underneath are additions, each with its trigger and sources.

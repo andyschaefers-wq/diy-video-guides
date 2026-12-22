@@ -23,7 +23,8 @@ project*: title*, summary*, difficulty (easy|moderate|hard|pro_recommended),
 steps*: [ id* (s1..), title*, start_s*, end_s, text*, transcript_quote,
           importance (critical|normal|minor), annotations*: [annotation] ]
 research*: search_budget*, searches_used*, comments_scanned, queries: [str],
-           fit_searches_used, dropped: [{claim, reason: no_step|over_cap|low_impact|weak_source|off_topic}]
+           fit_searches_used, dropped: [{claim, reason: no_step|over_cap|low_impact|weak_source|off_topic|joke_or_clip,
+                     at_s (second it starts, for joke_or_clip)}]
 review*: status* (draft|approved|published), notes, reviewer, feedback_url
 ```
 
@@ -35,7 +36,8 @@ item:         name*, spec, from ("video", "video_shown", "description" or an ann
 source:       tier* (1|2|3), label*, url, quote (under 25 words)
 annotation:   id* (a1..), type* (safety|correction|spec|check|clarification|pro_tip|disputed),
               claim*, why_it_matters, confidence* (high|medium|low), overrides_video (bool),
-              trigger*: {kind* (comments|missing_spec|safety_check|known_gotcha|product_docs|audio_transcript),
+              trigger*: {kind* (comments|missing_spec|safety_check|known_gotcha|product_docs|audio_transcript|possible_joke),
+                         at_s (second of the line; needed for possible_joke),
                          comment_threads, comment_likes, creator_replied, note},
               sources*: [source], applies_to: {"<param>": "<value>"}
 hidden_param: param*, label*, question*, options: [str], video_value, how_to_check*,

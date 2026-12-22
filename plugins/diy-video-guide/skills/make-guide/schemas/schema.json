@@ -335,7 +335,7 @@
         },
         "dropped": {
           "type": "array",
-          "description": "Findings that were true but cut, with the reason. Lets a reviewer see what was left out.",
+          "description": "Findings that were cut, and transcript lines left out as jokes or clips, with the reason. Lets a reviewer see what was left out.",
           "items": {
             "type": "object",
             "properties": {
@@ -348,8 +348,13 @@
                   "over_cap",
                   "low_impact",
                   "weak_source",
-                  "off_topic"
+                  "off_topic",
+                  "joke_or_clip"
                 ]
+              },
+              "at_s": {
+                "type": "integer",
+                "description": "Second in the video where the line starts. Set it for joke_or_clip so the page can link to it."
               }
             }
           }
@@ -466,8 +471,13 @@
                 "safety_check",
                 "known_gotcha",
                 "product_docs",
-                "audio_transcript"
+                "audio_transcript",
+                "possible_joke"
               ]
+            },
+            "at_s": {
+              "type": "integer",
+              "description": "Second in the video the note is about. Needed for possible_joke; adds a button to that moment."
             },
             "comment_threads": {
               "type": "integer",
